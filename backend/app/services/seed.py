@@ -1,11 +1,8 @@
-"""Idempotent demo seed data for Spend It Right SQLite database."""
-
 from datetime import date, datetime, timedelta, timezone
 
 from sqlalchemy.orm import Session
 
 from app.models.domain import AIInsight, Campaign, Influencer, PerformanceTrendPoint
-
 
 _DEMO_CAMPAIGN_ENRICHMENT = {
     "Aura Wireless Launch": {
@@ -70,9 +67,7 @@ _DEMO_CAMPAIGN_ENRICHMENT = {
     },
 }
 
-
 def seed_demo_data(db: Session) -> None:
-    """Populate tables with realistic, clearly marked demo records if empty."""
     now = datetime.now(timezone.utc)
 
     if db.query(Campaign).count() == 0:
@@ -188,7 +183,6 @@ def seed_demo_data(db: Session) -> None:
         ]
         db.add_all(campaigns)
     else:
-        # Idempotently backfill new Phase 3 columns on existing demo rows only (never user rows)
         demo_campaigns = db.query(Campaign).filter(Campaign.is_demo.is_(True)).all()
         for camp in demo_campaigns:
             meta = _DEMO_CAMPAIGN_ENRICHMENT.get(camp.name)
@@ -332,7 +326,6 @@ def seed_demo_data(db: Session) -> None:
         db.add_all(influencers)
         db.flush()
 
-    # Idempotently populate demo avg_likes / avg_comments on demo influencer rows only
     demo_influencers = db.query(Influencer).filter(Influencer.is_demo.is_(True)).all()
     for inf in demo_influencers:
         if inf.avg_likes is None or inf.avg_comments is None:

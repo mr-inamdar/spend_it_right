@@ -1,5 +1,3 @@
-"""Health-check and system diagnostics routes."""
-
 import importlib.metadata
 import os
 import platform
@@ -12,18 +10,14 @@ from app.schemas.health import DatabaseStatus, HealthResponse, StackVersions
 
 router = APIRouter(tags=["Health"])
 
-
 def _get_package_version(package_name: str) -> str:
-    """Read installed package version without heavy runtime imports."""
     try:
         return importlib.metadata.version(package_name)
     except importlib.metadata.PackageNotFoundError:
         return "not-installed"
 
-
 @router.get("/health", response_model=HealthResponse, summary="API and database health check")
 def get_health() -> HealthResponse:
-    """Return live status for the API server, SQLite database, and ML stack."""
     db_status = check_database_connection()
     overall_status = "healthy" if db_status["status"] == "connected" else "degraded"
 

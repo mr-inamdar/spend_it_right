@@ -250,7 +250,6 @@ export default function CampaignDetailPage({ onChanged }) {
         </div>
       ) : null}
 
-      {/* Header Card */}
       <GlassCard className="p-6">
         <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
           <div className="space-y-2">
@@ -322,7 +321,6 @@ export default function CampaignDetailPage({ onChanged }) {
         </div>
       </GlassCard>
 
-      {/* KPI Strip */}
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <StatCard
           title="Total Budget (INR)"
@@ -354,7 +352,6 @@ export default function CampaignDetailPage({ onChanged }) {
         />
       </div>
 
-      {/* Campaign Details Grid */}
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
         <GlassCard className="p-6">
           <h2 className="mb-4 text-base font-semibold text-white">Campaign Profile</h2>

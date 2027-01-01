@@ -1,5 +1,3 @@
-"""Agent 3: Campaign Auditor — flags engagement anomalies, data gaps, and risk scores."""
-
 from __future__ import annotations
 
 from datetime import datetime, timezone
@@ -16,14 +14,10 @@ DATA_DISCLAIMER = (
     "heuristics only — no live bot detection or social platform API checks are performed."
 )
 
-
 def _expected_er_for_followers(followers: int) -> float:
-    """Rough inverse-log expected engagement benchmark across creator tiers."""
     return float(np.clip(8.5 - 1.55 * np.log10(max(followers, 1_000) / 10_000), 2.5, 9.0))
 
-
 def run_campaign_auditor(db: Session, campaign_id: int | None = None) -> dict[str, Any]:
-    """Audit creators for suspicious patterns, data completeness, compatibility, and risk."""
     ran_at = datetime.now(timezone.utc).isoformat()
     influencers = db.query(Influencer).all()
     campaign = None
@@ -48,7 +42,6 @@ def run_campaign_auditor(db: Session, campaign_id: int | None = None) -> dict[st
             "ran_at": ran_at,
         }
 
-    # Compute roster-level follower-to-engagement correlation
     followers_arr = np.array([float(i.followers) for i in influencers], dtype=float)
     er_arr = np.array([float(i.engagement_rate) for i in influencers], dtype=float)
     if len(influencers) >= 3 and np.std(followers_arr) > 0 and np.std(er_arr) > 0:
@@ -73,7 +66,6 @@ def run_campaign_auditor(db: Session, campaign_id: int | None = None) -> dict[st
         likes = inf.avg_likes
         comments = inf.avg_comments
 
-        # 1. Suspicious engagement pattern checks
         if views_to_followers < 0.12:
             breakdown["engagement_anomaly_pts"] += 16.0
             flags.append(f"Low views-to-followers ratio ({views_to_followers:.2f}x < 0.12x benchmark).")
@@ -90,7 +82,6 @@ def run_campaign_auditor(db: Session, campaign_id: int | None = None) -> dict[st
                 breakdown["engagement_anomaly_pts"] += 14.0
                 flags.append(f"Elevated comment-to-like ratio ({c_to_l:.3f}) — verify comment authenticity.")
 
-        # 2. Follower-to-engagement relationship check
         expected_er = _expected_er_for_followers(inf.followers)
         er_gap = inf.engagement_rate - expected_er
         if inf.followers >= 500_000 and inf.engagement_rate >= 7.5:
@@ -104,7 +95,6 @@ def run_campaign_auditor(db: Session, campaign_id: int | None = None) -> dict[st
                 f"Engagement rate ({inf.engagement_rate:.1f}%) sits {abs(er_gap):.1f} pts below follower-tier benchmark ({expected_er:.1f}%)."
             )
 
-        # 3. Missing or unreliable data checks
         if not inf.analysed:
             breakdown["data_reliability_pts"] += 16.0
             flags.append("Creator has not completed analysis (analysed=False).")
@@ -115,7 +105,6 @@ def run_campaign_auditor(db: Session, campaign_id: int | None = None) -> dict[st
             breakdown["data_reliability_pts"] += 14.0
             flags.append("Missing avg_likes or avg_comments history.")
 
-        # 4. Brand/campaign compatibility check
         compatibility = "N/A (workspace-wide)"
         if campaign is not None:
             mismatches = []
@@ -168,7 +157,6 @@ def run_campaign_auditor(db: Session, campaign_id: int | None = None) -> dict[st
     audits.sort(key=lambda r: r["audit_risk_score"], reverse=True)
     flagged.sort(key=lambda r: r["audit_risk_score"], reverse=True)
 
-    # Campaign brief data completeness audit
     campaign_audit = None
     if campaign is not None:
         missing_brief_fields = []

@@ -60,7 +60,7 @@ export default function AgentCard({
 
   return (
     <GlassCard className="flex h-full flex-col p-5">
-      {/* Header */}
+
       <div className="flex items-start justify-between gap-3">
         <div className="flex items-start gap-3">
           <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-lavender/25 bg-violet-accent/15 text-lavender">
@@ -79,7 +79,6 @@ export default function AgentCard({
         </span>
       </div>
 
-      {/* Confidence indicator */}
       <div className="mt-4 rounded-xl border border-lavender/10 bg-obsidian/50 p-3">
         <div className="flex items-center justify-between text-xs">
           <span className="text-ink-secondary">Confidence</span>
@@ -97,7 +96,6 @@ export default function AgentCard({
         </div>
       </div>
 
-      {/* Error */}
       {error ? (
         <div
           role="alert"
@@ -107,7 +105,6 @@ export default function AgentCard({
         </div>
       ) : null}
 
-      {/* Content */}
       <div className="mt-4 flex-1 space-y-4">
         {!result && !running ? (
           <div className="flex h-32 flex-col items-center justify-center rounded-xl border border-dashed border-lavender/15 bg-obsidian/35 px-4 text-center">
@@ -189,7 +186,6 @@ export default function AgentCard({
         ) : null}
       </div>
 
-      {/* Footer Action */}
       <div className="mt-5 flex items-center justify-between gap-2 border-t border-lavender/10 pt-3.5">
         <span className="text-[10px] text-ink-secondary">
           {result?.ran_at

@@ -136,7 +136,7 @@ export default function BudgetOptimizerPage() {
     return () => {
       active = false;
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+
   }, []);
 
   function markDirty() {
@@ -200,7 +200,7 @@ export default function BudgetOptimizerPage() {
 
   return (
     <div className="space-y-6">
-      {/* Header */}
+
       <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <h1 className="text-2xl font-bold tracking-tight text-white">Budget Optimizer</h1>
@@ -214,7 +214,6 @@ export default function BudgetOptimizerPage() {
         </span>
       </div>
 
-      {/* Input & Constraint Controls */}
       <GlassCard className="p-5 sm:p-6">
         <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-4">
           <div>
@@ -298,7 +297,6 @@ export default function BudgetOptimizerPage() {
           </div>
         </div>
 
-        {/* Constraints Row */}
         <div className="mt-4 grid grid-cols-2 gap-4 border-t border-lavender/10 pt-4 md:grid-cols-5">
           <div className="col-span-2 md:col-span-1">
             <p className="text-[11px] font-medium text-ink-secondary">Risk Profile</p>
@@ -392,7 +390,6 @@ export default function BudgetOptimizerPage() {
           </div>
         </div>
 
-        {/* Creator Selection */}
         <div className="mt-4 border-t border-lavender/10 pt-4">
           <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
             <p className="text-xs font-medium text-ink-secondary">
@@ -445,7 +442,6 @@ export default function BudgetOptimizerPage() {
           </div>
         </div>
 
-        {/* Actions */}
         <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-lavender/10 pt-4">
           <div className="text-xs text-ink-secondary">
             {isDirty ? (
@@ -496,7 +492,7 @@ export default function BudgetOptimizerPage() {
 
       {result ? (
         <>
-          {/* Status / Explanation Banner */}
+
           <div className={`rounded-2xl border px-4 py-3.5 text-xs leading-relaxed ${statusBannerStyle}`}>
             <div className="flex items-start gap-2.5">
               {result.status === 'optimal' ? (
@@ -515,7 +511,6 @@ export default function BudgetOptimizerPage() {
             </div>
           </div>
 
-          {/* KPI Summary Strip */}
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
             <StatCard
               title="Allocated Budget"
@@ -547,7 +542,6 @@ export default function BudgetOptimizerPage() {
             />
           </div>
 
-          {/* Initial vs Optimized Comparison */}
           {result.comparison ? (
             <GlassCard className="p-5 sm:p-6">
               <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
@@ -617,7 +611,6 @@ export default function BudgetOptimizerPage() {
             </GlassCard>
           ) : null}
 
-          {/* Charts */}
           {distributionData.length > 0 ? (
             <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
               <GlassCard className="p-5 sm:p-6">
@@ -699,7 +692,6 @@ export default function BudgetOptimizerPage() {
             </div>
           ) : null}
 
-          {/* Allocation Breakdown Table */}
           {result.allocations?.length > 0 ? (
             <GlassCard className="overflow-hidden">
               <div className="flex flex-wrap items-center justify-between gap-2 border-b border-lavender/10 px-5 py-4">
@@ -762,7 +754,6 @@ export default function BudgetOptimizerPage() {
             </GlassCard>
           ) : null}
 
-          {/* Excluded Creators & Assumptions */}
           <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
             <GlassCard className="p-5">
               <h3 className="text-sm font-semibold text-white">Excluded Creators</h3>

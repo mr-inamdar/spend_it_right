@@ -1,5 +1,3 @@
-"""Database configuration and SQLAlchemy session management (SQLite & PostgreSQL ready)."""
-
 import os
 import time
 from pathlib import Path
@@ -12,7 +10,6 @@ from sqlalchemy.orm import DeclarativeBase, Session, sessionmaker
 load_dotenv()
 
 _raw_db_url = os.getenv("DATABASE_URL", "sqlite:///./spend_it_right.db").strip()
-# Render PostgreSQL URLs sometimes use the legacy postgres:// scheme unsupported by SQLAlchemy 2.x
 if _raw_db_url.startswith("postgres://"):
     DATABASE_URL = _raw_db_url.replace("postgres://", "postgresql://", 1)
 else:
@@ -33,13 +30,10 @@ engine = create_engine(
 
 SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
 
-
 class Base(DeclarativeBase):
-    """Base class for SQLAlchemy ORM models."""
-
+    pass
 
 def _migrate_sqlite_campaigns() -> None:
-    """Idempotently add Phase 3 campaign management columns to existing SQLite tables."""
     if not DATABASE_URL.startswith("sqlite"):
         return
 
@@ -65,9 +59,7 @@ def _migrate_sqlite_campaigns() -> None:
             if col_name not in existing_cols:
                 conn.execute(text(f"ALTER TABLE campaigns ADD COLUMN {col_name} {col_def}"))
 
-
 def _migrate_sqlite_influencers() -> None:
-    """Idempotently add avg_likes and avg_comments columns to existing SQLite influencers table."""
     if not DATABASE_URL.startswith("sqlite"):
         return
 
@@ -86,27 +78,21 @@ def _migrate_sqlite_influencers() -> None:
             if col_name not in existing_cols:
                 conn.execute(text(f"ALTER TABLE influencers ADD COLUMN {col_name} {col_def}"))
 
-
 def init_db() -> None:
-    """Create database tables if they do not exist and apply safe schema migrations."""
-    from app import models  # noqa: F401
+    from app import models
 
     Base.metadata.create_all(bind=engine)
     _migrate_sqlite_campaigns()
     _migrate_sqlite_influencers()
 
-
 def get_db() -> Generator[Session, None, None]:
-    """Yield a database session per request."""
     db = SessionLocal()
     try:
         yield db
     finally:
         db.close()
 
-
 def check_database_connection() -> dict:
-    """Verify live database connectivity and measure query latency."""
     start = time.perf_counter()
     try:
         with engine.connect() as conn:

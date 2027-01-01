@@ -1,5 +1,3 @@
-"""Prediction service loading trained scikit-learn artifacts for inference & explanations."""
-
 from __future__ import annotations
 
 import json
@@ -30,7 +28,6 @@ logger = logging.getLogger(__name__)
 _LOCK = threading.Lock()
 _BUNDLE_CACHE: dict[str, Any] | None = None
 
-
 def _load_bundle() -> dict[str, Any]:
     global _BUNDLE_CACHE
     with _LOCK:
@@ -49,20 +46,15 @@ def _load_bundle() -> dict[str, Any]:
             _BUNDLE_CACHE = joblib.load(MODEL_ARTIFACT_PATH)
         return _BUNDLE_CACHE
 
-
 def reset_model_cache() -> None:
-    """Clear in-memory bundle cache (useful after retraining)."""
     global _BUNDLE_CACHE
     with _LOCK:
         _BUNDLE_CACHE = None
 
-
 def get_model_metrics() -> dict[str, Any]:
-    """Return measured held-out evaluation metrics and dataset provenance."""
     if not METRICS_ARTIFACT_PATH.exists():
         return train_and_save(regenerate_data=False)
     return json.loads(METRICS_ARTIFACT_PATH.read_text(encoding="utf-8"))
-
 
 def _interval(pred: float, sigma_log: float) -> dict[str, Any]:
     log_pred = np.log1p(max(0.0, pred))
@@ -75,7 +67,6 @@ def _interval(pred: float, sigma_log: float) -> dict[str, Any]:
         "sigma_log": round(float(sigma_log), 4),
     }
 
-
 def _compute_performance_score(
     expected_views: float,
     estimated_engagement: float,
@@ -83,7 +74,6 @@ def _compute_performance_score(
     audience_relevance: float,
     reference_stats: dict[str, Any],
 ) -> tuple[float, dict[str, float]]:
-    """Compute transparent 0-100 composite performance score from predicted outcomes."""
     p90_ratio = max(reference_stats.get("views_to_follower_p90", 0.35), 0.05)
     views_ratio = expected_views / max(followers, 1.0)
     reach_efficiency = min(1.0, views_ratio / p90_ratio)
@@ -110,7 +100,6 @@ def _compute_performance_score(
         "view_scale_pts": round(scale_component * 15.0, 1),
     }
     return score, breakdown
-
 
 def _build_explanations(
     raw_input: dict[str, Any],
@@ -182,9 +171,7 @@ def _build_explanations(
 
     return explanations
 
-
 def predict_campaign_performance(features: dict[str, Any]) -> dict[str, Any]:
-    """Run full preprocessing + regression inference + uncertainty + explanations."""
     bundle = _load_bundle()
     models = bundle["models"]
     sigma_logs = bundle["sigma_log"]
@@ -263,9 +250,7 @@ def predict_campaign_performance(features: dict[str, Any]) -> dict[str, Any]:
         "disclaimer": DATA_DISCLAIMER,
     }
 
-
 def score_influencer_record(influencer: Any, audience_relevance: float | None = None) -> dict[str, Any]:
-    """Generate ML prediction for an existing SQLAlchemy Influencer row."""
     avg_likes = getattr(influencer, "avg_likes", None)
     avg_comments = getattr(influencer, "avg_comments", None)
     relevance = (

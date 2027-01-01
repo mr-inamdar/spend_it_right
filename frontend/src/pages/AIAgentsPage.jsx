@@ -53,11 +53,9 @@ export default function AIAgentsPage({ insights = [] }) {
   const navigate = useNavigate();
   const [activeTab, setActiveTab] = useState('agents');
 
-  // Campaign context selector
   const [campaigns, setCampaigns] = useState([]);
   const [selectedCampaignId, setSelectedCampaignId] = useState('');
 
-  // Independent agent states
   const [trendResult, setTrendResult] = useState(null);
   const [intelResult, setIntelResult] = useState(null);
   const [auditorResult, setAuditorResult] = useState(null);
@@ -76,7 +74,6 @@ export default function AIAgentsPage({ insights = [] }) {
     all: null,
   });
 
-  // Existing Q&A state (preserved)
   const [question, setQuestion] = useState('');
   const [chatLoading, setChatLoading] = useState(false);
   const [messages, setMessages] = useState([
@@ -109,7 +106,7 @@ export default function AIAgentsPage({ insights = [] }) {
         const res = await runCampaignAuditor(campaignIdArg);
         setAuditorResult(res);
       }
-      // Clear stale combined decision if an individual agent is re-run solo
+
       setDecision(null);
     } catch (err) {
       setErrors((e) => ({
@@ -176,7 +173,7 @@ export default function AIAgentsPage({ insights = [] }) {
 
   return (
     <div className="space-y-6">
-      {/* Header */}
+
       <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <h1 className="text-2xl font-bold tracking-tight text-white">AI Agents</h1>
@@ -190,7 +187,6 @@ export default function AIAgentsPage({ insights = [] }) {
         </span>
       </div>
 
-      {/* Tabs */}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex flex-wrap gap-2">
           <button
@@ -268,7 +264,6 @@ export default function AIAgentsPage({ insights = [] }) {
             </div>
           ) : null}
 
-          {/* Three Independent Agent Cards */}
           <div className="grid grid-cols-1 gap-5 xl:grid-cols-3">
             <AgentCard
               title="Trend Scout"
@@ -299,7 +294,6 @@ export default function AIAgentsPage({ insights = [] }) {
             />
           </div>
 
-          {/* Combined Decision Engine Panel */}
           <GlassCard className="p-6">
             <div className="flex flex-col gap-3 border-b border-lavender/10 pb-4 sm:flex-row sm:items-center sm:justify-between">
               <div className="flex items-center gap-3">
@@ -351,7 +345,7 @@ export default function AIAgentsPage({ insights = [] }) {
                 </div>
 
                 <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
-                  {/* Decision Reasons */}
+
                   <div>
                     <p className="mb-2 text-xs font-semibold uppercase tracking-wider text-ink-secondary">
                       Reasoning
@@ -372,7 +366,6 @@ export default function AIAgentsPage({ insights = [] }) {
                     </ul>
                   </div>
 
-                  {/* Disagreements */}
                   <div>
                     <p className="mb-2 text-xs font-semibold uppercase tracking-wider text-ink-secondary">
                       Cross-Agent Disagreements ({decision.disagreements.length})
@@ -405,7 +398,6 @@ export default function AIAgentsPage({ insights = [] }) {
                   </div>
                 </div>
 
-                {/* Recommended Shortlist */}
                 {decision.recommended_creators?.length > 0 ? (
                   <div>
                     <p className="mb-2 text-xs font-semibold uppercase tracking-wider text-ink-secondary">
@@ -444,7 +436,7 @@ export default function AIAgentsPage({ insights = [] }) {
           </GlassCard>
         </div>
       ) : (
-        /* Preserved Workspace Q&A Assistant */
+
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
           <GlassCard className="flex h-[540px] flex-col p-5 lg:col-span-2">
             <div className="flex-1 space-y-4 overflow-y-auto pr-1">

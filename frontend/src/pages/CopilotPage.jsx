@@ -227,7 +227,7 @@ export default function CopilotPage({ onChanged }) {
 
   return (
     <div className="space-y-6">
-      {/* Page Header */}
+
       <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <h1 className="text-2xl font-bold tracking-tight text-white">AI Campaign Co-Pilot</h1>
@@ -257,9 +257,9 @@ export default function CopilotPage({ onChanged }) {
       </div>
 
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
-        {/* Main Chat Column */}
+
         <GlassCard className="flex h-[700px] flex-col overflow-hidden lg:col-span-8">
-          {/* Assistant Profile Bar */}
+
           <div className="flex flex-wrap items-center justify-between gap-3 border-b border-lavender/10 bg-obsidian/55 px-5 py-3.5">
             <div className="flex items-center gap-3">
               <div className="relative flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-violet-accent to-lavender text-obsidian shadow-glow-sm">
@@ -304,7 +304,6 @@ export default function CopilotPage({ onChanged }) {
             </div>
           </div>
 
-          {/* Messages */}
           <div className="flex-1 space-y-4 overflow-y-auto px-5 py-4">
             {messages.map((msg) => {
               if (msg.role === 'user') {
@@ -344,7 +343,6 @@ export default function CopilotPage({ onChanged }) {
 
                     <p className="leading-relaxed text-white">{msg.answer}</p>
 
-                    {/* Structured Metrics */}
                     {msg.metrics?.length > 0 ? (
                       <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
                         {msg.metrics.map((m) => (
@@ -361,7 +359,6 @@ export default function CopilotPage({ onChanged }) {
                       </div>
                     ) : null}
 
-                    {/* Evidence */}
                     {msg.evidence?.length > 0 ? (
                       <ul className="space-y-1">
                         {msg.evidence.map((ev) => (
@@ -376,7 +373,6 @@ export default function CopilotPage({ onChanged }) {
                       </ul>
                     ) : null}
 
-                    {/* Previous vs Revised Allocation Comparison + Approval */}
                     {msg.previous_allocation && msg.revised_allocation ? (
                       <div className="rounded-xl border border-lavender/20 bg-surface/65 p-3.5">
                         <div className="mb-2.5 flex flex-wrap items-center justify-between gap-2">
@@ -429,7 +425,6 @@ export default function CopilotPage({ onChanged }) {
                           </div>
                         ) : null}
 
-                        {/* Approval Bar */}
                         {msg.approval_status === 'pending' ? (
                           <div className="mt-3 flex flex-wrap items-center justify-between gap-3 border-t border-lavender/10 pt-3">
                             {selectedCampaignId ? (
@@ -485,7 +480,6 @@ export default function CopilotPage({ onChanged }) {
                       </div>
                     ) : null}
 
-                    {/* Warnings */}
                     {msg.warnings?.length > 0 ? (
                       <div className="space-y-1 border-t border-lavender/10 pt-2">
                         {msg.warnings.map((w) => (
@@ -535,7 +529,6 @@ export default function CopilotPage({ onChanged }) {
             <div ref={scrollEndRef} />
           </div>
 
-          {/* Composer */}
           <form
             onSubmit={(e) => {
               e.preventDefault();
@@ -562,7 +555,6 @@ export default function CopilotPage({ onChanged }) {
           </form>
         </GlassCard>
 
-        {/* Right Side Panel */}
         <div className="space-y-4 lg:col-span-4">
           <GlassCard className="p-5">
             <h2 className="text-sm font-semibold text-white">Suggested Questions</h2>

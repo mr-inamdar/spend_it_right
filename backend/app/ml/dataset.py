@@ -1,12 +1,3 @@
-"""Dataset preparation for Spend It Right influencer performance prediction.
-
-The SQLite database currently holds 8 demo influencer profiles and zero verified
-historical campaign-outcome rows. Until real campaign outcomes are recorded,
-this module generates a clearly labelled, reproducible synthetic dataset so the
-full scikit-learn training, evaluation, and prediction pipeline can be executed
-and verified honestly.
-"""
-
 from __future__ import annotations
 
 from pathlib import Path
@@ -50,7 +41,6 @@ TARGET_VIEWS = "expected_campaign_views"
 TARGET_ENGAGEMENT = "estimated_engagement"
 TARGET_COLUMNS = [TARGET_VIEWS, TARGET_ENGAGEMENT]
 
-# Domain-inspired synthetic multipliers (documented assumptions, NOT measured truth)
 _PLATFORM_VIEW_MULT = {
     "YouTube": 1.08,
     "TikTok": 1.24,
@@ -84,13 +74,11 @@ _CATEGORY_ENG_MULT = {
     "Lifestyle": 0.98,
 }
 
-
 def generate_synthetic_dataset(
     n_samples: int = 800,
     random_state: int = 42,
     save_path: Path | None = DATASET_PATH,
 ) -> pd.DataFrame:
-    """Create a reproducible synthetic creator-campaign dataset with realistic noise and NaNs."""
     rng = np.random.default_rng(random_state)
 
     platforms = rng.choice(
@@ -104,10 +92,8 @@ def generate_synthetic_dataset(
         p=[0.22, 0.18, 0.17, 0.16, 0.14, 0.13],
     )
 
-    # Followers spanning nano (~15k) to macro (~2M), log-uniform-like
     followers = np.round(np.exp(rng.uniform(np.log(15_000), np.log(2_000_000), size=n_samples)))
 
-    # Larger creators generally see lower engagement rates (audience dilution effect)
     platform_er = np.array([_PLATFORM_BASE_ER[p] for p in platforms])
     category_eng = np.array([_CATEGORY_ENG_MULT[c] for c in categories])
     size_dilution = np.clip(1.22 - 0.14 * np.log10(followers / 15_000), 0.55, 1.25)
@@ -117,7 +103,6 @@ def generate_synthetic_dataset(
         15.0,
     )
 
-    # Average organic views correlated with followers, platform, and engagement
     platform_vm = np.array([_PLATFORM_VIEW_MULT[p] for p in platforms])
     category_vm = np.array([_CATEGORY_VIEW_MULT[c] for c in categories])
     view_ratio = np.clip(
@@ -127,7 +112,6 @@ def generate_synthetic_dataset(
     )
     avg_views = np.round(np.maximum(1_500, followers * view_ratio))
 
-    # Likes & comments derived from avg_views and engagement_rate with noise
     like_rate = np.clip(
         (engagement_rate / 100.0) * rng.uniform(0.78, 0.94, size=n_samples),
         0.005,
@@ -137,11 +121,8 @@ def generate_synthetic_dataset(
     comment_share = np.clip(rng.lognormal(np.log(0.055), 0.35, size=n_samples), 0.015, 0.22)
     avg_comments = np.round(np.maximum(5, avg_likes * comment_share))
 
-    # Audience relevance score (0-100) for a given campaign brief
     audience_relevance = np.clip(rng.normal(76.0, 14.0, size=n_samples), 30.0, 99.0)
 
-    # Simulated sponsored campaign outcomes (heteroscedastic log-normal noise reflects
-    # real-world unpredictability: creative quality, timing, algorithm variance)
     relevance_factor = 0.62 + 0.55 * (audience_relevance / 100.0)
     campaign_view_noise = rng.lognormal(mean=0.0, sigma=0.22, size=n_samples)
     expected_campaign_views = np.round(
@@ -154,7 +135,6 @@ def generate_synthetic_dataset(
         )
     )
 
-    # Sponsored engagement (likes + comments) tends to dip slightly vs. organic unless fit is high
     sponsored_er_mult = 0.78 + 0.34 * (audience_relevance / 100.0)
     campaign_eng_noise = rng.lognormal(mean=0.0, sigma=0.20, size=n_samples)
     raw_interaction_rate = (avg_likes + avg_comments) / np.maximum(avg_views, 1.0)
@@ -185,7 +165,6 @@ def generate_synthetic_dataset(
         }
     )
 
-    # Inject ~3% missing values in selected raw features to exercise imputation genuinely
     for col, rate in [
         ("avg_likes", 0.04),
         ("avg_comments", 0.05),
@@ -201,16 +180,12 @@ def generate_synthetic_dataset(
 
     return df
 
-
 def load_dataset(regenerate: bool = False) -> pd.DataFrame:
-    """Load the labelled synthetic dataset, generating it if missing or requested."""
     if regenerate or not DATASET_PATH.exists():
         return generate_synthetic_dataset()
     return pd.read_csv(DATASET_PATH)
 
-
 def get_dataset_summary(df: pd.DataFrame) -> dict:
-    """Return compact descriptive summary and missingness stats for evaluation reporting."""
     missing_counts = {
         col: int(df[col].isna().sum()) for col in FEATURE_COLUMNS if col in df.columns
     }

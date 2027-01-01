@@ -1,6 +1,3 @@
-# Render Blueprint for Spend It Right (FastAPI Backend)
-# NOTE: If your GitHub repo has an extra outer spend_it_right-main/ folder,
-# set rootDir to spend_it_right-main/backend instead of backend.
 services:
   - type: web
     name: spend-it-right-api
@@ -20,16 +17,12 @@ services:
         value: 0.2.0
       - key: ENVIRONMENT
         value: production
-      # Ephemeral on Render free tier; use Render PostgreSQL or a Persistent Disk for real persistence
       - key: DATABASE_URL
         value: sqlite:///./spend_it_right.db
-      # Replace with your exact Vercel production URL (no trailing slash)
       - key: ALLOWED_ORIGINS
         sync: false
-      # Optional: allow Vercel preview URLs, e.g. ^https://.*\.vercel\.app$
       - key: ALLOWED_ORIGIN_REGEX
         sync: false
-      # Optional backend-only LLM keys for AI Campaign Co-Pilot (leave unset for deterministic fallback)
       - key: GEMINI_API_KEY
         sync: false
       - key: GEMINI_MODEL

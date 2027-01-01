@@ -111,7 +111,7 @@ export default function InfluencerPredictorPanel({ seedCreator = null }) {
 
   return (
     <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
-      {/* Input Form */}
+
       <GlassCard className="p-5 sm:p-6 lg:col-span-5">
         <div className="mb-4 flex items-center gap-2">
           <Cpu className="h-5 w-5 text-lavender" aria-hidden="true" />
@@ -274,7 +274,6 @@ export default function InfluencerPredictorPanel({ seedCreator = null }) {
         </form>
       </GlassCard>
 
-      {/* Output Panel */}
       <GlassCard className="p-5 sm:p-6 lg:col-span-7">
         {!result ? (
           <div className="flex h-full min-h-[280px] flex-col items-center justify-center text-center">
@@ -337,7 +336,6 @@ export default function InfluencerPredictorPanel({ seedCreator = null }) {
               </div>
             </div>
 
-            {/* Score Breakdown */}
             <div>
               <p className="mb-2 text-[11px] font-semibold uppercase tracking-wider text-ink-secondary">
                 Score Breakdown
@@ -359,7 +357,6 @@ export default function InfluencerPredictorPanel({ seedCreator = null }) {
               </div>
             </div>
 
-            {/* Explanations */}
             <div>
               <p className="mb-2 inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-ink-secondary">
                 <HelpCircle className="h-3.5 w-3.5 text-lavender" aria-hidden="true" />

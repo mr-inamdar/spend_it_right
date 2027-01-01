@@ -1,5 +1,3 @@
-"""Agent 1: Trend Scout — analyses historical trend data and category momentum."""
-
 from __future__ import annotations
 
 from datetime import datetime, timezone
@@ -24,9 +22,7 @@ OBJECTIVE_SIGNAL_MAP = {
     "Conversions": "conversion efficiency per unit spend",
 }
 
-
 def run_trend_scout(db: Session, campaign_id: int | None = None) -> dict[str, Any]:
-    """Run quantitative trend analysis against SQLite trends, campaigns, and creators."""
     ran_at = datetime.now(timezone.utc).isoformat()
     trends = (
         db.query(PerformanceTrendPoint)
@@ -74,12 +70,10 @@ def run_trend_scout(db: Session, campaign_id: int | None = None) -> dict[str, An
     else:
         cmgr_pct = 0.0
 
-    # Linear regression slope on views & engagement rate
     x = np.arange(n_periods, dtype=float)
     view_slope = float(np.polyfit(x, actual_views, 1)[0]) if n_periods > 1 else 0.0
     eng_delta = float(latest.engagement_rate - first.engagement_rate)
 
-    # Acceleration: compare second-half avg MoM % growth vs first-half
     mom_growth = []
     for idx in range(1, n_periods):
         prev = actual_views[idx - 1]
@@ -97,16 +91,13 @@ def run_trend_scout(db: Session, campaign_id: int | None = None) -> dict[str, An
         else "Flat / Declining"
     )
 
-    # Conversion efficiency (conversions per 1,000 spend)
     conv_per_1k = (conversions / np.maximum(spends, 1.0)) * 1000.0
     conv_eff_change_pct = (
         ((conv_per_1k[-1] - conv_per_1k[0]) / max(conv_per_1k[0], 0.001)) * 100.0
     )
 
-    # Forecast accuracy ratio on latest period
     latest_forecast_ratio = (latest.actual_views / max(latest.predicted_views, 1.0)) * 100.0
 
-    # Category performance from live campaigns + influencers
     cat_stats: dict[str, dict[str, Any]] = {}
     for c in campaigns:
         entry = cat_stats.setdefault(
@@ -164,7 +155,6 @@ def run_trend_scout(db: Session, campaign_id: int | None = None) -> dict[str, An
         reverse=True,
     )
 
-    # Platform engagement momentum from roster
     plat_groups: dict[str, list[float]] = {}
     for inf in influencers:
         plat_groups.setdefault(inf.platform, []).append(inf.engagement_rate)
@@ -208,7 +198,6 @@ def run_trend_scout(db: Session, campaign_id: int | None = None) -> dict[str, An
                 parts.append(f"{dc['avg_engagement_rate']}% avg ER vs. median {roster_median_er:.1f}%")
             warnings.append(f"Lagging / declining signal in {dc['category']} ({', '.join(parts)}).")
 
-    # Objective relevance if campaign selected
     status = "ok"
     objective_note = ""
     if campaign is not None:
@@ -240,7 +229,6 @@ def run_trend_scout(db: Session, campaign_id: int | None = None) -> dict[str, An
         f"{objective_note}"
     )
 
-    # Honest calibrated confidence: bounded below 82 because trend table is synthetic/6 periods
     base_conf = 52 + min(18, n_periods * 2.5) + min(10, len(campaigns))
     if declining_categories and not growing_categories:
         base_conf -= 8

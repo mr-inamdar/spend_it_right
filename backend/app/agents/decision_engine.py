@@ -1,5 +1,3 @@
-"""Decision Engine — combines outputs of all three independent AI agents."""
-
 from __future__ import annotations
 
 from datetime import datetime, timezone
@@ -18,18 +16,15 @@ DATA_DISCLAIMER = (
     "records and synthetic Phase 4 ML predictions. It does not reflect live social media APIs."
 )
 
-
 def combine_agent_results(
     trend_result: dict[str, Any],
     intel_result: dict[str, Any],
     auditor_result: dict[str, Any],
     campaign: Campaign | None = None,
 ) -> dict[str, Any]:
-    """Synthesize agent recommendations, surface disagreements, and produce unified advice."""
     decided_at = datetime.now(timezone.utc).isoformat()
     agents = [trend_result, intel_result, auditor_result]
 
-    # Weighted confidence average (Intel & Auditor slightly higher when picking creators)
     weights = {
         "Trend Scout": 0.28,
         "Influencer Intel": 0.38,
@@ -47,7 +42,6 @@ def combine_agent_results(
     flagged_audits = (auditor_result.get("details", {}).get("flagged_creators") or [])
     flagged_names = {f["name"]: f for f in flagged_audits}
 
-    # Disagreement 1: Influencer Intel top pick(s) flagged by Campaign Auditor
     conflicting_picks = [c for c in top_intel if c["name"] in flagged_names]
     if conflicting_picks:
         names = ", ".join(c["name"] for c in conflicting_picks)
@@ -64,7 +58,6 @@ def combine_agent_results(
             }
         )
 
-    # Disagreement 2: Trend Scout top category/platform vs Intel #1 creator
     trend_top_cat = trend_result.get("details", {}).get("top_category")
     trend_top_plat = trend_result.get("details", {}).get("top_platform")
     if top_intel:
@@ -88,7 +81,6 @@ def combine_agent_results(
                 }
             )
 
-    # Disagreement 3: Overall status tension (growth vs warning)
     if trend_result.get("status") == "ok" and auditor_result.get("status") == "warning":
         disagreements.append(
             {
@@ -99,7 +91,6 @@ def combine_agent_results(
             }
         )
 
-    # Reconcile shortlisted creators: separate cleared vs conditional
     cleared_creators = [c for c in top_intel if c["name"] not in flagged_names]
     all_ranked = intel_result.get("details", {}).get("ranked_creators") or []
     if len(cleared_creators) < 2:
@@ -109,7 +100,6 @@ def combine_agent_results(
             if len(cleared_creators) >= 3:
                 break
 
-    # Determine unified action
     high_conflicts = sum(1 for d in disagreements if d["severity"] == "high")
     if any(a.get("status") == "insufficient_data" for a in agents):
         recommended_action = "insufficient_data"
@@ -124,14 +114,12 @@ def combine_agent_results(
         recommended_action = "proceed"
         action_label = "Proceed with Shortlist"
 
-    # Disagreement penalty for honest confidence calibration
     penalty = sum(
         6 if d["severity"] == "high" else 3 if d["severity"] == "medium" else 1
         for d in disagreements
     )
     overall_confidence = int(round(min(84, max(25, weighted_conf - penalty))))
 
-    # Decision reasons citing concrete evidence
     decision_reasons.append(
         f"Trend Scout ({trend_result.get('confidence')}% conf., status '{trend_result.get('status')}'): {trend_result.get('details', {}).get('momentum_label', 'N/A')} momentum ({trend_result.get('details', {}).get('cmgr_pct', 0):+.1f}% CMGR views)."
     )
@@ -198,9 +186,7 @@ def combine_agent_results(
         "decided_at": decided_at,
     }
 
-
 def run_all_agents(db: Session, campaign_id: int | None = None) -> dict[str, Any]:
-    """Execute all three independent agents and synthesize their results."""
     campaign = None
     if campaign_id is not None:
         campaign = db.query(Campaign).filter(Campaign.id == campaign_id).first()

@@ -1,5 +1,3 @@
-"""Pydantic schemas for dashboard, campaigns, influencers, AI agents, and optimizer."""
-
 from datetime import date, datetime
 import math
 from typing import Literal
@@ -26,7 +24,6 @@ CampaignPlatform = Literal[
     "Multi-Platform",
 ]
 
-
 def _strip_required(value: str, field_label: str, min_len: int = 1) -> str:
     cleaned = value.strip()
     if len(cleaned) < min_len:
@@ -35,14 +32,12 @@ def _strip_required(value: str, field_label: str, min_len: int = 1) -> str:
         raise ValueError(f"{field_label} must be at least {min_len} characters.")
     return cleaned
 
-
 def _validate_positive_budget(value: float) -> float:
     if not math.isfinite(value) or value <= 0:
         raise ValueError("Budget must be a positive number greater than 0.")
     if value > 1_000_000_000:
         raise ValueError("Budget cannot exceed ₹1,00,00,00,000.")
     return round(float(value), 2)
-
 
 class CampaignBase(BaseModel):
     name: str = Field(..., min_length=1, max_length=160)
@@ -59,7 +54,6 @@ class CampaignBase(BaseModel):
     start_date: date | None = None
     end_date: date | None = None
     workspace: str = Field(default="Apex Studio · Q4", max_length=80)
-
 
 class CampaignCreate(BaseModel):
     name: str = Field(..., max_length=160)
@@ -130,9 +124,7 @@ class CampaignCreate(BaseModel):
             raise ValueError("Campaign end date cannot precede start date.")
         return self
 
-
 class CampaignUpdate(BaseModel):
-    """Partial update schema (supports status-only PATCH and full/partial edits)."""
 
     name: str | None = Field(default=None, max_length=160)
     brand_name: str | None = Field(default=None, max_length=120)
@@ -192,10 +184,8 @@ class CampaignUpdate(BaseModel):
                 raise ValueError("Campaign end date cannot precede start date.")
         return self
 
-
 class CampaignStatusUpdate(BaseModel):
     status: CampaignStatus
-
 
 class CampaignOut(BaseModel):
     model_config = ConfigDict(from_attributes=True)
@@ -225,13 +215,11 @@ class CampaignOut(BaseModel):
     created_at: datetime
     updated_at: datetime | None = None
 
-
 class PredictionIntervalOut(BaseModel):
     low: int
     high: int
     confidence_level: float
     sigma_log: float
-
 
 class InfluencerPredictionOut(BaseModel):
     expected_campaign_views: int
@@ -247,7 +235,6 @@ class InfluencerPredictionOut(BaseModel):
     data_source: str
     is_synthetic: bool
     disclaimer: str
-
 
 class InfluencerPredictRequest(BaseModel):
     influencer_id: int | None = None
@@ -268,11 +255,9 @@ class InfluencerPredictRequest(BaseModel):
             )
         return self
 
-
 class InfluencerPredictResponse(InfluencerPredictionOut):
     influencer_id: int | None = None
     inputs_used: dict[str, float | str | None]
-
 
 class InfluencerOut(BaseModel):
     model_config = ConfigDict(from_attributes=True)
@@ -296,7 +281,6 @@ class InfluencerOut(BaseModel):
     last_analysed_at: datetime | None = None
     ml_prediction: InfluencerPredictionOut | None = None
 
-
 class AIInsightOut(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
@@ -308,7 +292,6 @@ class AIInsightOut(BaseModel):
     metric_label: str | None = None
     action_route: str | None = None
 
-
 class TrendPointOut(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
@@ -319,7 +302,6 @@ class TrendPointOut(BaseModel):
     conversions: int
     engagement_rate: float
 
-
 class DashboardKPIs(BaseModel):
     total_campaign_budget: float
     active_campaigns: int
@@ -328,18 +310,15 @@ class DashboardKPIs(BaseModel):
     total_campaigns: int
     avg_roi_estimate: float
 
-
 class BudgetSlice(BaseModel):
     name: str
     value: float
     category: str
 
-
 class ViewsComparisonPoint(BaseModel):
     name: str
     predicted_views: int
     actual_views: int
-
 
 class EngagementPoint(BaseModel):
     name: str
@@ -347,14 +326,12 @@ class EngagementPoint(BaseModel):
     engagement_rate: float
     audience_fit: float
 
-
 class NotificationItem(BaseModel):
     id: str
     title: str
     message: str
     severity: Literal["info", "success", "warning"]
     route: str
-
 
 class OverviewResponse(BaseModel):
     data_source: str
@@ -368,12 +345,10 @@ class OverviewResponse(BaseModel):
     recent_campaigns: list[CampaignOut]
     notifications: list[NotificationItem]
 
-
 class OptimizerRequest(BaseModel):
     total_budget: float = Field(..., ge=1000, le=5_000_000)
     risk_tolerance: Literal["conservative", "balanced", "aggressive"] = "balanced"
     category: str | None = None
-
 
 class BudgetRunRequest(BaseModel):
     total_budget: float = Field(..., ge=0, le=1_000_000_000)
@@ -393,7 +368,6 @@ class BudgetRunRequest(BaseModel):
             raise ValueError("min_allocation_pct cannot exceed max_allocation_pct.")
         return self
 
-
 class AllocationItem(BaseModel):
     influencer_id: int
     name: str
@@ -406,7 +380,6 @@ class AllocationItem(BaseModel):
     predicted_roi: float
     risk_score: float
 
-
 class OptimizerResponse(BaseModel):
     total_budget: float
     allocated_total: float
@@ -417,19 +390,15 @@ class OptimizerResponse(BaseModel):
     allocations: list[AllocationItem]
     rationale: str
 
-
 class AgentAskRequest(BaseModel):
     question: str = Field(..., min_length=2, max_length=600)
-
 
 class AgentRunRequest(BaseModel):
     campaign_id: int | None = None
 
-
 class CopilotMessageHistoryItem(BaseModel):
     role: Literal["user", "assistant"]
     content: str = Field(..., max_length=2000)
-
 
 class CopilotChatRequest(BaseModel):
     message: str = Field(..., min_length=1, max_length=1000)
@@ -442,12 +411,10 @@ class CopilotChatRequest(BaseModel):
     def validate_message(cls, v: str) -> str:
         return _strip_required(v, "Message", min_len=1)
 
-
 class CopilotApproveRequest(BaseModel):
     proposed_state: dict
     campaign_id: int | None = None
     persist_budget_to_campaign: bool = False
-
 
 class AgentAskResponse(BaseModel):
     question: str
@@ -455,7 +422,6 @@ class AgentAskResponse(BaseModel):
     highlights: list[str]
     recommended_route: str | None = None
     data_source: str = "demo_seed"
-
 
 class SearchResponse(BaseModel):
     query: str

@@ -213,7 +213,6 @@ export default function CampaignForm({
         </div>
       ) : null}
 
-      {/* Core Identity */}
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <div className="sm:col-span-2">
           <label htmlFor="camp-name" className="block text-xs font-medium text-ink-secondary">
@@ -287,7 +286,6 @@ export default function CampaignForm({
         </div>
       </div>
 
-      {/* Strategy & Targeting */}
       <div className="grid grid-cols-1 gap-4 border-t border-lavender/10 pt-5 sm:grid-cols-2">
         <div>
           <label htmlFor="camp-objective" className="block text-xs font-medium text-ink-secondary">
@@ -404,7 +402,6 @@ export default function CampaignForm({
         </div>
       </div>
 
-      {/* Budget & Schedule */}
       <div className="grid grid-cols-1 gap-4 border-t border-lavender/10 pt-5 sm:grid-cols-3">
         <div>
           <label htmlFor="camp-budget" className="block text-xs font-medium text-ink-secondary">

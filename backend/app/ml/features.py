@@ -1,5 +1,3 @@
-"""Feature engineering, imputation, encoding, and scaling for influencer ML."""
-
 from __future__ import annotations
 
 import numpy as np
@@ -24,14 +22,12 @@ ENGINEERED_FEATURES = [
     "relevance_x_engagement",
 ]
 
-
 class InfluencerFeatureEngineer(BaseEstimator, TransformerMixin):
-    """Add leak-free domain features from already-imputed numeric influencer inputs."""
 
-    def fit(self, X, y=None):  # noqa: N803
+    def fit(self, X, y=None):
         return self
 
-    def transform(self, X):  # noqa: N803
+    def transform(self, X):
         if isinstance(X, pd.DataFrame):
             arr = X[NUMERIC_FEATURES].to_numpy(dtype=float)
         else:
@@ -79,9 +75,7 @@ class InfluencerFeatureEngineer(BaseEstimator, TransformerMixin):
     def get_feature_names_out(self, input_features=None):
         return np.array(NUMERIC_FEATURES + ENGINEERED_FEATURES, dtype=object)
 
-
 def build_preprocessor() -> ColumnTransformer:
-    """Create scikit-learn preprocessing pipeline (imputation, engineering, scaling, OHE)."""
     numeric_pipeline = Pipeline(
         steps=[
             ("imputer", SimpleImputer(strategy="median")),

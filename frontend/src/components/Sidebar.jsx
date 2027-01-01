@@ -37,7 +37,7 @@ export default function Sidebar({ status, mobileOpen, onClose }) {
 
   const navContent = (
     <div className="flex h-full flex-col">
-      {/* Brand Logo */}
+
       <div className="flex items-center justify-between border-b border-lavender/10 px-5 py-5">
         <div className="flex items-center gap-3">
           <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-violet-accent to-lavender text-obsidian shadow-glow-sm">
@@ -62,7 +62,6 @@ export default function Sidebar({ status, mobileOpen, onClose }) {
         </button>
       </div>
 
-      {/* Primary Navigation */}
       <nav aria-label="Primary" className="flex-1 space-y-1 overflow-y-auto px-3 py-5">
         <p className="px-3 pb-2 text-[11px] font-semibold uppercase tracking-widest text-ink-secondary/70">
           Platform
@@ -96,7 +95,6 @@ export default function Sidebar({ status, mobileOpen, onClose }) {
         ))}
       </nav>
 
-      {/* Footer API Status */}
       <div className="border-t border-lavender/10 p-4">
         <div className="rounded-xl border border-lavender/15 bg-obsidian/60 p-3.5">
           <div className="flex items-center justify-between gap-2">

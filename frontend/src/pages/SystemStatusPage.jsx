@@ -116,7 +116,6 @@ export default function SystemStatusPage({
         </div>
       </GlassCard>
 
-      {/* Diagnostics Table */}
       <GlassCard className="overflow-hidden">
         <div className="border-b border-lavender/10 px-5 py-4 sm:px-6">
           <div className="flex items-center gap-2">
@@ -152,7 +151,6 @@ export default function SystemStatusPage({
         </div>
       </GlassCard>
 
-      {/* Raw JSON Payload */}
       <GlassCard className="p-5 sm:p-6">
         <h3 className="text-sm font-semibold text-white">Raw Health Payload</h3>
         <pre className="mt-3 max-h-72 overflow-auto rounded-xl border border-lavender/10 bg-obsidian/80 p-4 font-mono text-xs leading-relaxed text-lavender">

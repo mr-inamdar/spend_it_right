@@ -1,5 +1,3 @@
-"""Spend It Right — FastAPI application entry point."""
-
 import os
 from contextlib import asynccontextmanager
 from typing import AsyncGenerator
@@ -24,18 +22,14 @@ ALLOWED_ORIGINS = [
     ).split(",")
     if origin.strip()
 ]
-# Optional regex for preview deployments (e.g. ^https://.*\.vercel\.app$)
 ALLOWED_ORIGIN_REGEX = os.getenv("ALLOWED_ORIGIN_REGEX", "").strip() or None
-
 
 @asynccontextmanager
 async def lifespan(_app: FastAPI) -> AsyncGenerator[None, None]:
-    """Initialize database schema and seed demo data on startup."""
     init_db()
     with SessionLocal() as db:
         seed_demo_data(db)
     yield
-
 
 app = FastAPI(
     title=APP_NAME,
@@ -61,10 +55,8 @@ app.add_middleware(CORSMiddleware, **cors_kwargs)
 app.include_router(health_router, prefix="/api")
 app.include_router(dashboard_router, prefix="/api")
 
-
 @app.get("/", tags=["Root"])
 def read_root() -> dict:
-    """Basic API discovery endpoint."""
     return {
         "name": APP_NAME,
         "version": APP_VERSION,

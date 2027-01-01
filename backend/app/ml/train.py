@@ -1,5 +1,3 @@
-"""Training, baseline comparison, evaluation, and artifact persistence for influencer ML."""
-
 from __future__ import annotations
 
 import json
@@ -33,8 +31,7 @@ ARTIFACTS_DIR = Path(__file__).resolve().parent / "artifacts"
 MODEL_ARTIFACT_PATH = ARTIFACTS_DIR / "influencer_models.joblib"
 METRICS_ARTIFACT_PATH = ARTIFACTS_DIR / "metrics.json"
 
-Z_90 = 1.6448536269514722  # 90% central interval under normal log-residuals
-
+Z_90 = 1.6448536269514722
 
 def _evaluate_predictions(y_true: np.ndarray, y_pred: np.ndarray) -> dict:
     y_true_arr = np.asarray(y_true, dtype=float)
@@ -44,7 +41,6 @@ def _evaluate_predictions(y_true: np.ndarray, y_pred: np.ndarray) -> dict:
         "rmse": round(float(root_mean_squared_error(y_true_arr, y_pred_arr)), 2),
         "r2": round(float(r2_score(y_true_arr, y_pred_arr)), 4),
     }
-
 
 def _extract_feature_importances(fitted_ttr: TransformedTargetRegressor, top_n: int = 8) -> list[dict]:
     pipe = fitted_ttr.regressor_
@@ -73,7 +69,6 @@ def _extract_feature_importances(fitted_ttr: TransformedTargetRegressor, top_n: 
         {"feature": name, "importance": round(float(weight), 4)}
         for name, weight in pairs
     ]
-
 
 def _make_candidates(random_state: int) -> dict[str, TransformedTargetRegressor]:
     return {
@@ -127,7 +122,6 @@ def _make_candidates(random_state: int) -> dict[str, TransformedTargetRegressor]
         ),
     }
 
-
 def _train_target(
     X_train: pd.DataFrame,
     X_test: pd.DataFrame,
@@ -141,7 +135,6 @@ def _train_target(
     y_train_arr = y_train.to_numpy(dtype=float)
     y_test_arr = y_test.to_numpy(dtype=float)
 
-    # Simple baseline: DummyRegressor(strategy="median")
     dummy = DummyRegressor(strategy="median")
     dummy.fit(X_train[NUMERIC_FEATURES], y_train_arr)
     dummy_pred = dummy.predict(X_test[NUMERIC_FEATURES])
@@ -160,13 +153,11 @@ def _train_target(
         candidate_results[name] = _evaluate_predictions(y_test_arr, preds)
         fitted_candidates[name] = estimator
 
-    # Select best model by lowest held-out RMSE
     best_name = min(candidate_results, key=lambda n: candidate_results[n]["rmse"])
     best_model = fitted_candidates[best_name]
     best_preds = np.maximum(0.0, best_model.predict(X_test))
     best_metrics = candidate_results[best_name]
 
-    # Statistically grounded uncertainty interval from held-out log-space residuals
     log_residuals = np.log1p(y_test_arr) - np.log1p(best_preds)
     sigma_log = float(np.std(log_residuals, ddof=1))
     interval_low = np.expm1(np.maximum(0.0, np.log1p(best_preds) - Z_90 * sigma_log))
@@ -208,9 +199,7 @@ def _train_target(
 
     return best_model, report
 
-
 def train_and_save(regenerate_data: bool = False, random_state: int = 42) -> dict:
-    """Train both target regressors, evaluate on a held-out split, and persist artifacts."""
     df = load_dataset(regenerate=regenerate_data)
     dataset_summary = get_dataset_summary(df)
 
@@ -222,10 +211,8 @@ def train_and_save(regenerate_data: bool = False, random_state: int = 42) -> dic
         X, y_views, y_eng, test_size=0.20, random_state=random_state
     )
 
-    # Intuitive heuristic baseline for views: predict avg_views directly
     views_heuristic = X_test["avg_views"].to_numpy(dtype=float)
 
-    # Intuitive heuristic baseline for engagement: avg_likes + avg_comments (median-imputed)
     likes_filled = X_test["avg_likes"].fillna(X_train["avg_likes"].median()).to_numpy(dtype=float)
     comments_filled = (
         X_test["avg_comments"].fillna(X_train["avg_comments"].median()).to_numpy(dtype=float)
@@ -253,7 +240,6 @@ def train_and_save(regenerate_data: bool = False, random_state: int = 42) -> dic
         heuristic_label="organic_interaction_heuristic",
     )
 
-    # Reference distributions from training split for score calibration and explanations
     train_views_ratio = np.asarray(yv_train, dtype=float) / np.maximum(
         X_train["followers"].to_numpy(dtype=float), 1.0
     )
@@ -317,7 +303,6 @@ def train_and_save(regenerate_data: bool = False, random_state: int = 42) -> dic
     METRICS_ARTIFACT_PATH.write_text(json.dumps(metrics_payload, indent=2), encoding="utf-8")
 
     return metrics_payload
-
 
 if __name__ == "__main__":
     report = train_and_save(regenerate_data=False)

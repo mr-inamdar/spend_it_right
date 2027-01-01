@@ -110,7 +110,6 @@ export default function InfluencersPage({ onChanged }) {
         </span>
       </div>
 
-      {/* Compact ML Status Strip */}
       {viewsTarget && engTarget ? (
         <GlassCard className="px-4 py-3">
           <div className="flex flex-wrap items-center justify-between gap-3 text-xs">
@@ -139,7 +138,6 @@ export default function InfluencersPage({ onChanged }) {
         </GlassCard>
       ) : null}
 
-      {/* Tab Switcher */}
       <div className="flex flex-wrap gap-2">
         {TABS.map(({ id, label, icon: Icon }) => {
           const isActive = activeTab === id;
@@ -276,7 +274,6 @@ export default function InfluencersPage({ onChanged }) {
                         </div>
                       </div>
 
-                      {/* ML Prediction Summary */}
                       {pred ? (
                         <div className="mt-3 rounded-xl border border-lavender/20 bg-violet-accent/10 p-3">
                           <div className="flex items-center justify-between text-[11px]">

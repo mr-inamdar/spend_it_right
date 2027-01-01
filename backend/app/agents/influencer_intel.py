@@ -1,5 +1,3 @@
-"""Agent 2: Influencer Intel — scores & compares creators via the Phase 4 ML pipeline."""
-
 from __future__ import annotations
 
 from datetime import datetime, timezone
@@ -17,9 +15,7 @@ DATA_DISCLAIMER = (
     "scikit-learn regression pipeline trained on synthetic data (not verified real-world outcomes)."
 )
 
-
 def run_influencer_intel(db: Session, campaign_id: int | None = None) -> dict[str, Any]:
-    """Evaluate all influencers using the Phase 4 ML pipeline and rank cost efficiency."""
     ran_at = datetime.now(timezone.utc).isoformat()
     influencers = db.query(Influencer).all()
     campaign = None
@@ -50,7 +46,6 @@ def run_influencer_intel(db: Session, campaign_id: int | None = None) -> dict[st
 
     scored: list[dict[str, Any]] = []
     for inf in influencers:
-        # Boost or adjust relevance input transparently when matching a specific campaign
         relevance = float(inf.audience_fit_score)
         platform_match = True
         category_match = True
@@ -106,7 +101,6 @@ def run_influencer_intel(db: Session, campaign_id: int | None = None) -> dict[st
             }
         )
 
-    # Normalize cost efficiency (inverse CPM) across roster to compute ranking score
     cpms = np.array([s["predicted_cpm"] for s in scored], dtype=float)
     min_cpm, max_cpm = float(cpms.min()), float(cpms.max())
     cpm_span = max(max_cpm - min_cpm, 0.01)
@@ -172,7 +166,6 @@ def run_influencer_intel(db: Session, campaign_id: int | None = None) -> dict[st
     if campaign is not None and not best["budget_fit"]:
         status = "warning"
 
-    # Calibrated confidence based on ML model quality (synthetic caveat caps below 85)
     confidence = int(round(min(84, max(45, 50 + (views_r2 * 22 + eng_r2 * 14) - unanalysed_count * 2))))
 
     return {

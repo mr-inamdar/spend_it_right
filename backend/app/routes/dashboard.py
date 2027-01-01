@@ -1,5 +1,3 @@
-"""Core API routes for dashboard analytics, campaigns, influencers, optimizer, and AI agents."""
-
 from datetime import datetime, timezone
 
 from fastapi import APIRouter, Depends, HTTPException, Query
@@ -53,9 +51,7 @@ from app.services.optimizer import compute_optimal_allocation, run_budget_optimi
 
 router = APIRouter(tags=["Dashboard"])
 
-
 def _estimate_campaign_metrics(budget: float, category: str) -> tuple[int, int, float, str]:
-    """Derive deterministic initial reach, views, ROI, and risk for new campaigns."""
     category_multipliers = {
         "Tech & AI": (36.5, 12.2, 3.4, "Low"),
         "Beauty & Skincare": (38.0, 13.0, 3.0, "Low"),
@@ -70,10 +66,8 @@ def _estimate_campaign_metrics(budget: float, category: str) -> tuple[int, int, 
         risk = "Medium" if risk == "Low" else "High"
     return int(budget * reach_mult), int(budget * view_mult), roi, risk
 
-
 @router.get("/dashboard/overview", response_model=OverviewResponse)
 def get_dashboard_overview(db: Session = Depends(get_db)) -> OverviewResponse:
-    """Return aggregated KPIs, chart datasets, AI insights, and recent campaigns."""
     campaigns = db.query(Campaign).order_by(desc(Campaign.created_at)).all()
     influencers = db.query(Influencer).order_by(desc(Influencer.engagement_rate)).all()
     trends = (
@@ -172,7 +166,6 @@ def get_dashboard_overview(db: Session = Depends(get_db)) -> OverviewResponse:
         notifications=notifications,
     )
 
-
 @router.get("/campaigns", response_model=list[CampaignOut])
 def list_campaigns(
     search: str | None = Query(default=None),
@@ -204,14 +197,12 @@ def list_campaigns(
         query = query.filter(Campaign.preferred_platform == platform)
     return query.order_by(desc(Campaign.created_at)).all()
 
-
 @router.get("/campaigns/{campaign_id}", response_model=CampaignOut)
 def get_campaign(campaign_id: int, db: Session = Depends(get_db)) -> Campaign:
     campaign = db.query(Campaign).filter(Campaign.id == campaign_id).first()
     if not campaign:
         raise HTTPException(status_code=404, detail="Campaign not found.")
     return campaign
-
 
 @router.post("/campaigns", response_model=CampaignOut, status_code=201)
 def create_campaign(payload: CampaignCreate, db: Session = Depends(get_db)) -> Campaign:
@@ -249,7 +240,6 @@ def create_campaign(payload: CampaignCreate, db: Session = Depends(get_db)) -> C
     db.refresh(campaign)
     return campaign
 
-
 @router.put("/campaigns/{campaign_id}", response_model=CampaignOut)
 def update_campaign(
     campaign_id: int,
@@ -286,7 +276,6 @@ def update_campaign(
     db.commit()
     db.refresh(campaign)
     return campaign
-
 
 @router.patch("/campaigns/{campaign_id}", response_model=CampaignOut)
 def patch_campaign(
@@ -331,7 +320,6 @@ def patch_campaign(
     db.refresh(campaign)
     return campaign
 
-
 @router.delete("/campaigns/{campaign_id}")
 def delete_campaign(campaign_id: int, db: Session = Depends(get_db)) -> dict:
     campaign = db.query(Campaign).filter(Campaign.id == campaign_id).first()
@@ -341,13 +329,10 @@ def delete_campaign(campaign_id: int, db: Session = Depends(get_db)) -> dict:
     db.commit()
     return {"deleted": True, "id": campaign_id}
 
-
 def _serialize_influencer(influencer: Influencer) -> InfluencerOut:
-    """Attach live ML performance prediction to an influencer ORM record."""
     data = InfluencerOut.model_validate(influencer)
     data.ml_prediction = InfluencerPredictionOut.model_validate(score_influencer_record(influencer))
     return data
-
 
 @router.get("/influencers", response_model=list[InfluencerOut])
 def list_influencers(
@@ -373,13 +358,11 @@ def list_influencers(
     rows = query.order_by(desc(Influencer.predicted_roi)).all()
     return [_serialize_influencer(inf) for inf in rows]
 
-
 @router.post("/influencers/predict", response_model=InfluencerPredictResponse)
 def predict_influencer(
     payload: InfluencerPredictRequest,
     db: Session = Depends(get_db),
 ) -> InfluencerPredictResponse:
-    """Predict expected campaign views, engagement, performance score, and uncertainty."""
     features: dict = {
         "followers": payload.followers,
         "avg_views": payload.avg_views,
@@ -416,7 +399,6 @@ def predict_influencer(
         **prediction,
     )
 
-
 @router.post("/influencers/{influencer_id}/analyze", response_model=InfluencerOut)
 def analyze_influencer(influencer_id: int, db: Session = Depends(get_db)) -> InfluencerOut:
     influencer = db.query(Influencer).filter(Influencer.id == influencer_id).first()
@@ -442,17 +424,13 @@ def analyze_influencer(influencer_id: int, db: Session = Depends(get_db)) -> Inf
     out.ml_prediction = InfluencerPredictionOut.model_validate(score_influencer_record(influencer))
     return out
 
-
 @router.get("/ml/metrics")
 def read_ml_metrics() -> dict:
-    """Return measured held-out evaluation metrics, baselines, and synthetic data disclaimer."""
     return get_model_metrics()
-
 
 @router.get("/insights", response_model=list[AIInsightOut])
 def list_insights(db: Session = Depends(get_db)) -> list[AIInsight]:
     return db.query(AIInsight).order_by(AIInsight.id.asc()).all()
-
 
 @router.post("/optimizer/allocate", response_model=OptimizerResponse)
 def optimize_budget(payload: OptimizerRequest, db: Session = Depends(get_db)) -> OptimizerResponse:
@@ -464,10 +442,8 @@ def optimize_budget(payload: OptimizerRequest, db: Session = Depends(get_db)) ->
         category=payload.category if payload.category and payload.category != "All" else None,
     )
 
-
 @router.post("/optimizer/run")
 def run_optimizer_engine(payload: BudgetRunRequest, db: Session = Depends(get_db)) -> dict:
-    """Run constrained SciPy SLSQP budget optimization using ML, Trend Scout, and Auditor."""
     if payload.campaign_id is not None:
         exists = db.query(Campaign.id).filter(Campaign.id == payload.campaign_id).first()
         if not exists:
@@ -486,7 +462,6 @@ def run_optimizer_engine(payload: BudgetRunRequest, db: Session = Depends(get_db
         risk_tolerance=payload.risk_tolerance,
     )
 
-
 def _validate_optional_campaign(db: Session, payload: AgentRunRequest | None) -> int | None:
     campaign_id = payload.campaign_id if payload else None
     if campaign_id is not None:
@@ -495,56 +470,44 @@ def _validate_optional_campaign(db: Session, payload: AgentRunRequest | None) ->
             raise HTTPException(status_code=404, detail="Campaign not found.")
     return campaign_id
 
-
 @router.post("/agents/trend-scout")
 def run_trend_scout_endpoint(
     payload: AgentRunRequest | None = None,
     db: Session = Depends(get_db),
 ) -> dict:
-    """Run Agent 1 (Trend Scout) on SQLite trend, campaign, and creator data."""
     campaign_id = _validate_optional_campaign(db, payload)
     return run_trend_scout(db, campaign_id=campaign_id)
-
 
 @router.post("/agents/influencer-intel")
 def run_influencer_intel_endpoint(
     payload: AgentRunRequest | None = None,
     db: Session = Depends(get_db),
 ) -> dict:
-    """Run Agent 2 (Influencer Intel) using the Phase 4 ML prediction pipeline."""
     campaign_id = _validate_optional_campaign(db, payload)
     return run_influencer_intel(db, campaign_id=campaign_id)
-
 
 @router.post("/agents/campaign-auditor")
 def run_campaign_auditor_endpoint(
     payload: AgentRunRequest | None = None,
     db: Session = Depends(get_db),
 ) -> dict:
-    """Run Agent 3 (Campaign Auditor) for anomalies, data quality, and risk."""
     campaign_id = _validate_optional_campaign(db, payload)
     return run_campaign_auditor(db, campaign_id=campaign_id)
-
 
 @router.post("/agents/run-all")
 def run_all_agents_endpoint(
     payload: AgentRunRequest | None = None,
     db: Session = Depends(get_db),
 ) -> dict:
-    """Run all three independent agents and return unified Decision Engine output."""
     campaign_id = _validate_optional_campaign(db, payload)
     return run_all_agents(db, campaign_id=campaign_id)
 
-
 @router.get("/copilot/status")
 def copilot_status() -> dict:
-    """Report backend LLM availability (never exposes API keys)."""
     return get_llm_status()
-
 
 @router.post("/copilot/chat")
 def copilot_chat(payload: CopilotChatRequest, db: Session = Depends(get_db)) -> dict:
-    """Interactive AI Campaign Co-Pilot grounded in SQLite, ML, agents, and optimizer."""
     if payload.campaign_id is not None:
         exists = db.query(Campaign.id).filter(Campaign.id == payload.campaign_id).first()
         if not exists:
@@ -558,10 +521,8 @@ def copilot_chat(payload: CopilotChatRequest, db: Session = Depends(get_db)) -> 
         conversation_history=history,
     )
 
-
 @router.post("/copilot/approve")
 def copilot_approve(payload: CopilotApproveRequest, db: Session = Depends(get_db)) -> dict:
-    """Explicit manager approval endpoint for Co-Pilot revised strategies."""
     if payload.campaign_id is not None:
         exists = db.query(Campaign.id).filter(Campaign.id == payload.campaign_id).first()
         if not exists:
@@ -573,10 +534,8 @@ def copilot_approve(payload: CopilotApproveRequest, db: Session = Depends(get_db
         persist_budget_to_campaign=payload.persist_budget_to_campaign,
     )
 
-
 @router.post("/agents/ask", response_model=AgentAskResponse)
 def ask_ai_agent(payload: AgentAskRequest, db: Session = Depends(get_db)) -> AgentAskResponse:
-    """Data-grounded AI assistant querying live SQLite campaigns and influencers."""
     q = payload.question.lower()
     campaigns = db.query(Campaign).all()
     influencers = db.query(Influencer).order_by(desc(Influencer.predicted_roi)).all()
@@ -659,7 +618,6 @@ def ask_ai_agent(payload: AgentAskRequest, db: Session = Depends(get_db)) -> Age
         ],
         recommended_route="/",
     )
-
 
 @router.get("/search", response_model=SearchResponse)
 def global_search(q: str = Query(..., min_length=1), db: Session = Depends(get_db)) -> SearchResponse:

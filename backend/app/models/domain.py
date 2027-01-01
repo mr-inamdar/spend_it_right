@@ -1,15 +1,11 @@
-"""SQLAlchemy ORM models for Spend It Right."""
-
 from datetime import datetime, timezone
 
 from sqlalchemy import Boolean, Column, Date, DateTime, Float, Integer, String, Text
 
 from app.database import Base
 
-
 def utcnow() -> datetime:
     return datetime.now(timezone.utc)
-
 
 class Campaign(Base):
     __tablename__ = "campaigns"
@@ -39,7 +35,6 @@ class Campaign(Base):
     created_at = Column(DateTime, default=utcnow, nullable=False)
     updated_at = Column(DateTime, default=utcnow, onupdate=utcnow, nullable=True)
 
-
 class Influencer(Base):
     __tablename__ = "influencers"
 
@@ -61,7 +56,6 @@ class Influencer(Base):
     is_demo = Column(Boolean, nullable=False, default=True)
     last_analysed_at = Column(DateTime, default=utcnow, nullable=True)
 
-
 class PerformanceTrendPoint(Base):
     __tablename__ = "performance_trends"
 
@@ -74,12 +68,11 @@ class PerformanceTrendPoint(Base):
     conversions = Column(Integer, nullable=False)
     engagement_rate = Column(Float, nullable=False)
 
-
 class AIInsight(Base):
     __tablename__ = "ai_insights"
 
     id = Column(Integer, primary_key=True, index=True)
-    kind = Column(String(40), nullable=False, index=True)  # trend | creator | risk | optimization
+    kind = Column(String(40), nullable=False, index=True)
     title = Column(String(180), nullable=False)
     description = Column(Text, nullable=False)
     impact = Column(String(40), nullable=False, default="Medium")

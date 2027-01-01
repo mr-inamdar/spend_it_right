@@ -151,7 +151,7 @@ export default function OverviewPage({
 
   return (
     <div className="space-y-6">
-      {/* Page Header */}
+
       <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <h1 className="text-2xl font-bold tracking-tight text-white sm:text-3xl">
@@ -169,7 +169,6 @@ export default function OverviewPage({
         ) : null}
       </div>
 
-      {/* KPI Cards */}
       <section aria-label="Key performance indicators" className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <StatCard
           title="Total Campaign Budget"
@@ -201,7 +200,6 @@ export default function OverviewPage({
         />
       </section>
 
-      {/* Quick Actions */}
       <section aria-label="Quick actions" className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
         {quickActions.map((action) => {
           const Icon = action.icon;
@@ -238,9 +236,8 @@ export default function OverviewPage({
         })}
       </section>
 
-      {/* Performance Charts — 2x2 Grid */}
       <section aria-label="Performance charts" className="grid grid-cols-1 gap-6 lg:grid-cols-2">
-        {/* 1. Campaign Budget Distribution */}
+
         <GlassCard className="p-5 sm:p-6">
           <div className="mb-4">
             <h2 className="text-base font-semibold text-white">Campaign Budget Distribution</h2>
@@ -279,7 +276,6 @@ export default function OverviewPage({
           </div>
         </GlassCard>
 
-        {/* 2. Predicted vs Actual Views */}
         <GlassCard className="p-5 sm:p-6">
           <div className="mb-4">
             <h2 className="text-base font-semibold text-white">Predicted vs. Actual Views</h2>
@@ -312,7 +308,6 @@ export default function OverviewPage({
           </div>
         </GlassCard>
 
-        {/* 3. Campaign Performance Trends */}
         <GlassCard className="p-5 sm:p-6">
           <div className="mb-4">
             <h2 className="text-base font-semibold text-white">Campaign Performance Trends</h2>
@@ -363,7 +358,6 @@ export default function OverviewPage({
           </div>
         </GlassCard>
 
-        {/* 4. Influencer Engagement Comparison */}
         <GlassCard className="p-5 sm:p-6">
           <div className="mb-4">
             <h2 className="text-base font-semibold text-white">Influencer Engagement Comparison</h2>
@@ -402,7 +396,6 @@ export default function OverviewPage({
         </GlassCard>
       </section>
 
-      {/* AI Insights Panel */}
       <section aria-label="AI insights">
         <div className="mb-3 flex items-center justify-between">
           <div>
@@ -462,7 +455,6 @@ export default function OverviewPage({
         </div>
       </section>
 
-      {/* Recent Campaigns Table */}
       <GlassCard className="overflow-hidden">
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-lavender/10 px-5 py-4 sm:px-6">
           <div>

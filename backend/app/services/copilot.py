@@ -1,10 +1,3 @@
-"""Interactive AI Campaign Co-Pilot backend service.
-
-Combines intent detection, live SQLite campaign/creator context, Phase 4 ML predictions,
-Phase 5 independent AI agents, Phase 6 SciPy budget optimization, optional backend LLM
-narration (Gemini or OpenAI via env vars), and a deterministic anti-hallucination fallback.
-"""
-
 from __future__ import annotations
 
 import json
@@ -36,9 +29,7 @@ SUGGESTED_QUESTIONS = [
     "Show me a lower-risk budget allocation.",
 ]
 
-
 def get_llm_status() -> dict[str, Any]:
-    """Report backend LLM configuration status without ever exposing secrets."""
     gemini_key = bool(os.getenv("GEMINI_API_KEY", "").strip())
     openai_key = bool(os.getenv("OPENAI_API_KEY", "").strip())
     if gemini_key:
@@ -62,9 +53,7 @@ def get_llm_status() -> dict[str, Any]:
         "mode": "deterministic_fallback",
     }
 
-
 def _parse_budget_inr(text: str) -> float | None:
-    """Parse INR budget phrases like '₹6 lakh', '6.5L', '1.5 crore', '50k', '₹1,50,000'."""
     lowered = text.lower()
     patterns = [
         (r"₹?\s*(\d+(?:\.\d+)?)\s*(?:crore|crores|cr)\b", 10_000_000.0),
@@ -86,9 +75,7 @@ def _parse_budget_inr(text: str) -> float | None:
                 continue
     return None
 
-
 def _match_creators(text: str, influencers: list[Influencer]) -> list[Influencer]:
-    """Find mentioned creators by full name, handle, or unique first/last token."""
     lowered = text.lower()
     matched: list[Influencer] = []
     seen_ids: set[int] = set()
@@ -108,7 +95,6 @@ def _match_creators(text: str, influencers: list[Influencer]) -> list[Influencer
                     seen_ids.add(inf.id)
                 break
 
-    # Preserve mention order in text
     def mention_pos(inf: Influencer) -> int:
         for tok in (inf.name.lower(), inf.name.lower().split()[0], inf.handle.lower().lstrip("@")):
             idx = lowered.find(tok)
@@ -118,7 +104,6 @@ def _match_creators(text: str, influencers: list[Influencer]) -> list[Influencer
 
     matched.sort(key=mention_pos)
     return matched
-
 
 def _detect_intent(text: str, mentioned: list[Influencer], parsed_budget: float | None) -> str:
     q = text.lower()
@@ -145,10 +130,8 @@ def _detect_intent(text: str, mentioned: list[Influencer], parsed_budget: float 
         return "general_allocation"
     return "general_summary"
 
-
 def _fmt_inr(val: float) -> str:
     return f"₹{val:,.0f}"
-
 
 def _build_default_state(campaign: Campaign | None, influencers: list[Influencer], incoming: dict[str, Any] | None) -> dict[str, Any]:
     base = incoming or {}
@@ -175,11 +158,9 @@ def _build_default_state(campaign: Campaign | None, influencers: list[Influencer
         "all_creator_ids": [i.id for i in influencers],
     }
 
-
 def _active_creator_ids(state: dict[str, Any]) -> list[int]:
     excluded = set(state.get("excluded_creator_ids") or [])
     return [cid for cid in state["all_creator_ids"] if cid not in excluded]
-
 
 def _run_opt_from_state(db: Session, campaign_id: int | None, state: dict[str, Any]) -> dict[str, Any]:
     result = run_budget_optimization(
@@ -195,7 +176,6 @@ def _run_opt_from_state(db: Session, campaign_id: int | None, state: dict[str, A
         risk_tolerance=state["risk_tolerance"],
     )
 
-    # Apply explicit manager boost if requested (preserving total_budget cap strictly)
     boost_id = state.get("boosted_creator_id")
     if boost_id is not None and result.get("status") == "optimal":
         allocs = result.get("allocations") or []
@@ -215,7 +195,6 @@ def _run_opt_from_state(db: Session, campaign_id: int | None, state: dict[str, A
                     ratio = o["recommended_investment"] / others_total
                     o["recommended_investment"] = round(max(0.0, o["recommended_investment"] - extra * ratio), 2)
 
-                # Reconcile exact rounding so sum never exceeds deployable_budget
                 alloc_sum = round(sum(a["recommended_investment"] for a in allocs), 2)
                 if alloc_sum > deployable:
                     diff = round(alloc_sum - deployable, 2)
@@ -252,7 +231,6 @@ def _run_opt_from_state(db: Session, campaign_id: int | None, state: dict[str, A
 
     return result
 
-
 def _compact_allocation(opt: dict[str, Any]) -> dict[str, Any]:
     return {
         "status": opt.get("status"),
@@ -280,7 +258,6 @@ def _compact_allocation(opt: dict[str, Any]) -> dict[str, Any]:
         ],
     }
 
-
 def _call_optional_llm(
     user_message: str,
     intent: str,
@@ -288,7 +265,6 @@ def _call_optional_llm(
     fallback_answer: str,
     history: list[dict[str, str]] | None = None,
 ) -> tuple[str, str, str | None]:
-    """Optionally polish/generate answer via Gemini or OpenAI using strictly grounded JSON."""
     status = get_llm_status()
     if not status["llm_configured"]:
         return fallback_answer, "deterministic_fallback", None
@@ -348,7 +324,6 @@ def _call_optional_llm(
 
     return fallback_answer, "deterministic_fallback", None
 
-
 def chat_with_copilot(
     db: Session,
     *,
@@ -357,7 +332,6 @@ def chat_with_copilot(
     session_state: dict[str, Any] | None = None,
     conversation_history: list[dict[str, str]] | None = None,
 ) -> dict[str, Any]:
-    """Process a natural-language question or manager feedback command."""
     now = datetime.now(timezone.utc).isoformat()
     cleaned = message.strip()
 
@@ -392,7 +366,6 @@ def chat_with_copilot(
     parsed_budget = _parse_budget_inr(cleaned)
     intent = _detect_intent(cleaned, mentioned, parsed_budget)
 
-    # Pull live backend intelligence
     trend_res = run_trend_scout(db, campaign_id=campaign_id)
     intel_res = run_influencer_intel(db, campaign_id=campaign_id)
     auditor_res = run_campaign_auditor(db, campaign_id=campaign_id)
@@ -413,7 +386,6 @@ def chat_with_copilot(
     revised_alloc: dict[str, Any] | None = None
     proposed_state: dict[str, Any] | None = None
 
-    # ── Intents ─────────────────────────────────────────────────────────────
     if intent == "compare_creators":
         if len(mentioned) >= 2:
             a, b = mentioned[0], mentioned[1]
@@ -590,7 +562,6 @@ def chat_with_copilot(
             ]
 
     else:
-        # general_allocation or general_summary
         allocs = current_opt.get("allocations") or []
         top_names = ", ".join(
             f"{a['name']} ({a['pct_of_total_budget']:.1f}%)" for a in allocs[:3]
@@ -615,7 +586,6 @@ def chat_with_copilot(
             {"label": "Excluded", "value": str(len(current_opt.get("excluded_creators") or []))},
         ]
 
-    # Optional LLM narration (strictly grounded, falls back cleanly)
     grounded_facts = {
         "campaign": (
             {"id": campaign.id, "name": campaign.name, "objective": campaign.objective, "budget": campaign.budget}
@@ -638,7 +608,6 @@ def chat_with_copilot(
     if llm_note:
         warnings.append(llm_note)
 
-    # Return unchanged session_state until manager approves proposed_state
     return {
         "answer": answer,
         "intent": intent,
@@ -659,7 +628,6 @@ def chat_with_copilot(
         "timestamp": now,
     }
 
-
 def approve_copilot_strategy(
     db: Session,
     *,
@@ -667,7 +635,6 @@ def approve_copilot_strategy(
     campaign_id: int | None = None,
     persist_budget_to_campaign: bool = False,
 ) -> dict[str, Any]:
-    """Finalize manager-approved strategy and optionally update campaign budget in SQLite."""
     updated_campaign = None
     if persist_budget_to_campaign and campaign_id is not None:
         campaign = db.query(Campaign).filter(Campaign.id == campaign_id).first()

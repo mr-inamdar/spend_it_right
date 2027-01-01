@@ -69,7 +69,7 @@ export default function Topbar({
   return (
     <header className="glass-panel sticky top-0 z-20 border-b px-4 py-3 sm:px-6 lg:px-8">
       <div className="flex items-center justify-between gap-3">
-        {/* Left: Mobile Menu + Search */}
+
         <div className="flex min-w-0 flex-1 items-center gap-3">
           <button
             type="button"
@@ -160,9 +160,8 @@ export default function Topbar({
           </div>
         </div>
 
-        {/* Right: Workspace + Notifications + Profile + New Campaign */}
         <div className="flex shrink-0 items-center gap-2 sm:gap-2.5">
-          {/* Workspace Selector */}
+
           <div ref={wsRef} className="relative hidden md:block">
             <button
               type="button"
@@ -196,7 +195,6 @@ export default function Topbar({
             ) : null}
           </div>
 
-          {/* Notifications */}
           <div ref={notifRef} className="relative">
             <button
               type="button"
@@ -236,7 +234,6 @@ export default function Topbar({
             ) : null}
           </div>
 
-          {/* User Profile */}
           <button
             type="button"
             onClick={() => navigate('/settings')}
@@ -251,7 +248,6 @@ export default function Topbar({
             </span>
           </button>
 
-          {/* New Campaign CTA */}
           <button
             type="button"
             onClick={onNewCampaign}

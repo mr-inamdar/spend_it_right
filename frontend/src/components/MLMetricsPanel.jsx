@@ -22,7 +22,6 @@ function TargetMetricsCard({ title, target }) {
         </span>
       </div>
 
-      {/* Measured test metrics */}
       <div className="mt-4 grid grid-cols-3 gap-3">
         <div className="rounded-xl border border-lavender/15 bg-obsidian/55 p-3">
           <p className="text-[10px] uppercase tracking-wider text-ink-secondary">Test MAE</p>
@@ -44,7 +43,6 @@ function TargetMetricsCard({ title, target }) {
         </div>
       </div>
 
-      {/* Model & Baseline comparison */}
       <div className="mt-5">
         <p className="mb-2 text-[11px] font-semibold uppercase tracking-wider text-ink-secondary">
           Baseline &amp; Candidate Comparison (Held-Out Test Split)
@@ -96,7 +94,6 @@ function TargetMetricsCard({ title, target }) {
         </div>
       </div>
 
-      {/* Uncertainty coverage */}
       {uncertainty ? (
         <div className="mt-4 rounded-xl border border-lavender/10 bg-obsidian/45 px-3.5 py-2.5 text-xs text-ink-secondary">
           90% log-residual prediction interval (<code className="text-lavender">σ_log = {uncertainty.sigma_log}</code>) — measured empirical test coverage:{' '}
@@ -104,7 +101,6 @@ function TargetMetricsCard({ title, target }) {
         </div>
       ) : null}
 
-      {/* Top feature importances */}
       {top_features?.length ? (
         <div className="mt-5">
           <p className="mb-2 text-[11px] font-semibold uppercase tracking-wider text-ink-secondary">

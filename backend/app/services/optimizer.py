@@ -1,5 +1,3 @@
-"""Budget optimization service: legacy heuristic + SciPy SLSQP constrained optimizer."""
-
 from __future__ import annotations
 
 from datetime import datetime, timezone
@@ -65,14 +63,12 @@ RISK_PENALTY_BY_TOLERANCE = {
     "aggressive": 0.18,
 }
 
-
 def compute_optimal_allocation(
     influencers: list[Influencer],
     total_budget: float,
     risk_tolerance: str = "balanced",
     category: str | None = None,
 ) -> OptimizerResponse:
-    """Allocate total_budget across eligible creators via risk-adjusted scoring."""
     pool = [
         inf for inf in influencers if not category or inf.category.lower() == category.lower()
     ]
@@ -159,7 +155,6 @@ def compute_optimal_allocation(
         rationale=rationale,
     )
 
-
 def _risk_tier(score: float) -> str:
     if score >= 35.0:
         return "High"
@@ -167,12 +162,10 @@ def _risk_tier(score: float) -> str:
         return "Medium"
     return "Low"
 
-
 def _compute_baseline_equal_split(
     all_candidates: list[dict[str, Any]],
     total_budget: float,
 ) -> dict[str, Any]:
-    """Simple initial allocation: equal split across all selected creators (no ML/risk filtering)."""
     valid = [c for c in all_candidates if c["cost"] > 0]
     if not valid or total_budget <= 0:
         return {
@@ -193,7 +186,6 @@ def _compute_baseline_equal_split(
     breakdown = []
 
     for idx, c in enumerate(valid):
-        # Ensure sum never exceeds total_budget
         share = per_creator if idx < len(valid) - 1 else round(max(0.0, total_budget - running), 2)
         if running + share > total_budget:
             share = round(max(0.0, total_budget - running), 2)
@@ -225,13 +217,11 @@ def _compute_baseline_equal_split(
         "creator_allocations": breakdown,
     }
 
-
 def _safe_predict(
     inf: Influencer,
     audience_relevance: float,
     warnings: list[str],
 ) -> tuple[float, float, float, list[str], bool]:
-    """Call Phase 4 ML predictor with safe fallback if prediction data is missing or fails."""
     try:
         if inf.followers is None or inf.avg_views is None or inf.followers <= 0 or inf.avg_views <= 0:
             raise ValueError("Missing or non-positive followers/avg_views")
@@ -251,21 +241,18 @@ def _safe_predict(
         fallback_eng = fallback_views * max((inf.engagement_rate or 2.0) / 100.0, 0.01)
         return fallback_views, fallback_eng, 45.0, ["ml_prediction_fallback"], True
 
-
 def _solve_slsqp_allocation(
     eligible: list[dict[str, Any]],
     deployable_budget: float,
     min_pct: float,
     max_pct: float,
 ) -> tuple[np.ndarray, dict[str, Any]]:
-    """Solve concave utility maximization with SciPy SLSQP under budget & min/max constraints."""
     n = len(eligible)
     w_min = max(0.0, min(1.0, min_pct / 100.0))
     w_max = max(0.05, min(1.0, max_pct / 100.0))
     if w_min > w_max:
         w_min = w_max
 
-    # Select largest feasible subset if n * w_min > 1 (drop lowest-utility creators)
     ranked_indices = sorted(range(n), key=lambda i: eligible[i]["utility"], reverse=True)
     if w_min > 0 and n * w_min > 1.0:
         max_k = max(1, int(np.floor(1.0 / w_min)))
@@ -280,7 +267,6 @@ def _solve_slsqp_allocation(
         dtype=float,
     )
 
-    # Cap individual share by both max_allocation_pct and cost-sanity cap (at most 2.5x single package)
     upper_bounds = np.array(
         [
             min(
@@ -293,7 +279,6 @@ def _solve_slsqp_allocation(
         ],
         dtype=float,
     )
-    # Ensure upper bounds can absorb budget if k * w_max >= 1
     if float(np.sum(upper_bounds)) < 1.0 and k * w_max >= 1.0:
         upper_bounds = np.full(k, w_max, dtype=float)
 
@@ -306,7 +291,6 @@ def _solve_slsqp_allocation(
     def neg_utility_jac(w: np.ndarray) -> np.ndarray:
         return -(utilities / (sat_scales + np.maximum(w, 0.0)))
 
-    # Initial feasible guess proportional to utility, clipped to bounds
     u_sum = float(np.sum(utilities)) or 1.0
     w0 = np.clip((utilities / u_sum) * target_sum, lower_bounds, upper_bounds)
 
@@ -330,11 +314,9 @@ def _solve_slsqp_allocation(
         w_active = np.clip(res.x, lower_bounds, upper_bounds)
         solver_converged = True
     else:
-        # Safe feasible projection fallback if SLSQP hits numerical edge
         w_active = np.clip((utilities / u_sum) * target_sum, lower_bounds, upper_bounds)
         solver_converged = False
 
-    # Enforce sum <= 1.0 strictly
     s = float(np.sum(w_active))
     if s > 1.0:
         w_active = w_active / s
@@ -355,7 +337,6 @@ def _solve_slsqp_allocation(
     }
     return full_weights, meta
 
-
 def run_budget_optimization(
     db: Session,
     *,
@@ -370,7 +351,6 @@ def run_budget_optimization(
     max_acceptable_risk: float = 38.0,
     risk_tolerance: str = "balanced",
 ) -> dict[str, Any]:
-    """Run full constrained optimization integrating ML, Trend Scout, and Campaign Auditor."""
     generated_at = datetime.now(timezone.utc).isoformat()
     warnings: list[str] = [PRICING_DISCLAIMER]
 
@@ -396,13 +376,11 @@ def run_budget_optimization(
         f"Creators with Campaign Auditor risk score > {max_acceptable_risk:.0f}/100 are excluded automatically.",
     ]
 
-    # Query selected creators
     query = db.query(Influencer)
     if creator_ids is not None:
         query = query.filter(Influencer.id.in_(creator_ids))
     creators = query.order_by(Influencer.id.asc()).all()
 
-    # Pull live signals from Phase 5 agents
     trend_result = run_trend_scout(db, campaign_id=campaign_id)
     auditor_result = run_campaign_auditor(db, campaign_id=campaign_id)
 
@@ -415,7 +393,6 @@ def run_budget_optimization(
         for row in (auditor_result.get("details", {}).get("creator_audits") or [])
     }
 
-    # Build enriched creator candidates
     all_candidates: list[dict[str, Any]] = []
     eligible: list[dict[str, Any]] = []
     excluded: list[dict[str, Any]] = []
@@ -425,7 +402,6 @@ def run_budget_optimization(
         risk_score = float(audit.get("audit_risk_score", inf.risk_score or 25.0))
         risk_level = audit.get("risk_tier", _risk_tier(risk_score))
 
-        # Audience relevance combines DB fit score + campaign alignment
         aud_rel = float(inf.audience_fit_score or 70.0) / 100.0
         if campaign is not None:
             if inf.category.lower() == (campaign.category or "").lower():
@@ -438,7 +414,6 @@ def run_budget_optimization(
             ):
                 aud_rel = max(0.30, aud_rel - 0.07)
 
-        # Trend relevance from Trend Scout
         cat_info = cat_signal_map.get(inf.category, {})
         sig = cat_info.get("signal", "Neutral")
         trend_rel = 0.85 if sig == "Growing" else 0.42 if sig == "Declining / Lagging" else 0.65
@@ -507,7 +482,6 @@ def run_budget_optimization(
 
     baseline = _compute_baseline_equal_split(all_candidates, total_budget)
 
-    # Edge case 1: Zero budget
     if total_budget <= 0:
         return {
             "status": "zero_budget",
@@ -561,7 +535,6 @@ def run_budget_optimization(
             "generated_at": generated_at,
         }
 
-    # Edge case 2: No suitable creators available
     if not eligible:
         return {
             "status": "no_suitable_creators",
@@ -618,7 +591,6 @@ def run_budget_optimization(
             "generated_at": generated_at,
         }
 
-    # Edge case 3: Insufficient budget to cover even the cheapest eligible creator package
     min_creator_cost = min(c["cost"] for c in eligible)
     if deployable_budget < min_creator_cost:
         min_required_total = round(min_creator_cost / max(1.0 - reserve_pct / 100.0, 0.01), 2)
@@ -685,7 +657,6 @@ def run_budget_optimization(
             "generated_at": generated_at,
         }
 
-    # Normalize metrics across eligible creators for transparent utility computation
     max_views = max(c["predicted_views_base"] for c in eligible) or 1.0
     max_eff = max(c["views_per_unit"] for c in eligible) or 1.0
     for c in eligible:
@@ -703,7 +674,6 @@ def run_budget_optimization(
         )
         c["utility"] = round(float(max(utility, 0.05)), 4)
 
-    # Solve constrained mathematical optimization
     opt_weights, solver_meta = _solve_slsqp_allocation(
         eligible=eligible,
         deployable_budget=deployable_budget,
@@ -722,7 +692,6 @@ def run_budget_optimization(
         if w <= 1e-6:
             continue
         raw_amount = round(float(deployable_budget * w), 2)
-        # Strict safeguard: never exceed deployable_budget
         if allocated_total + raw_amount > deployable_budget:
             raw_amount = round(max(0.0, deployable_budget - allocated_total), 2)
         allocated_total = round(allocated_total + raw_amount, 2)
