@@ -1,0 +1,226 @@
+{
+  "model_version": "1.0.0",
+  "trained_at": "2027-01-01T09:40:00.220744+00:00",
+  "data_source": "synthetic_demo",
+  "is_synthetic": true,
+  "disclaimer": "Trained on a synthetic dataset generated for development and testing because the database has insufficient verified historical campaign outcomes (8 demo creator profiles, 0 completed campaign-outcome logs). Predictions are illustrative estimates and must NOT be treated as verified real-world performance.",
+  "split": {
+    "train_rows": 640,
+    "test_rows": 160,
+    "test_size": 0.2,
+    "random_state": 42
+  },
+  "dataset": {
+    "data_source": "synthetic_demo",
+    "is_synthetic": true,
+    "rows": 800,
+    "path": "synthetic_campaign_outcomes.csv",
+    "missing_values_before_imputation": {
+      "followers": 0,
+      "avg_views": 0,
+      "avg_likes": 34,
+      "avg_comments": 39,
+      "engagement_rate": 38,
+      "audience_relevance": 13,
+      "platform": 0,
+      "category": 0
+    },
+    "numeric_feature_medians": {
+      "followers": 155104.5,
+      "avg_views": 34551.5,
+      "avg_likes": 1591.5,
+      "avg_comments": 94.0,
+      "engagement_rate": 5.59,
+      "audience_relevance": 76.6
+    },
+    "platforms": [
+      "Facebook",
+      "Instagram",
+      "LinkedIn",
+      "TikTok",
+      "X (Twitter)",
+      "YouTube"
+    ],
+    "categories": [
+      "Beauty & Skincare",
+      "Fashion",
+      "Fitness & Wellness",
+      "Gaming",
+      "Lifestyle",
+      "Tech & AI"
+    ],
+    "disclaimer": "Trained on a synthetic dataset generated for development and testing because the database has insufficient verified historical campaign outcomes (8 demo creator profiles, 0 completed campaign-outcome logs). Predictions are illustrative estimates and must NOT be treated as verified real-world performance."
+  },
+  "targets": {
+    "expected_campaign_views": {
+      "target": "expected_campaign_views",
+      "selected_model": "GradientBoostingRegressor",
+      "metrics": {
+        "mae": 23272.27,
+        "rmse": 50763.86,
+        "r2": 0.9228
+      },
+      "baselines": {
+        "median_dummy": {
+          "mae": 108806.83,
+          "rmse": 201515.08,
+          "r2": -0.2168
+        },
+        "avg_views_heuristic": {
+          "mae": 28479.89,
+          "rmse": 63268.17,
+          "r2": 0.8801
+        }
+      },
+      "candidates": {
+        "Ridge": {
+          "mae": 26775.79,
+          "rmse": 65065.85,
+          "r2": 0.8731
+        },
+        "RandomForestRegressor": {
+          "mae": 24092.24,
+          "rmse": 51190.51,
+          "r2": 0.9215
+        },
+        "GradientBoostingRegressor": {
+          "mae": 23272.27,
+          "rmse": 50763.86,
+          "r2": 0.9228
+        }
+      },
+      "rmse_improvement_vs_median_baseline_pct": 74.81,
+      "uncertainty": {
+        "method": "log_space_residual_std",
+        "confidence_level": 0.9,
+        "sigma_log": 0.2367,
+        "empirical_test_coverage": 0.9062
+      },
+      "top_features": [
+        {
+          "feature": "avg_views",
+          "importance": 0.6267
+        },
+        {
+          "feature": "log_avg_views",
+          "importance": 0.3523
+        },
+        {
+          "feature": "log_followers",
+          "importance": 0.0048
+        },
+        {
+          "feature": "audience_relevance",
+          "importance": 0.0034
+        },
+        {
+          "feature": "followers",
+          "importance": 0.0026
+        },
+        {
+          "feature": "view_to_follower_ratio",
+          "importance": 0.0013
+        },
+        {
+          "feature": "relevance_x_engagement",
+          "importance": 0.0012
+        },
+        {
+          "feature": "comment_to_like_ratio",
+          "importance": 0.0011
+        }
+      ],
+      "rmse_improvement_vs_avg_views_heuristic_pct": 19.76
+    },
+    "estimated_engagement": {
+      "target": "estimated_engagement",
+      "selected_model": "GradientBoostingRegressor",
+      "metrics": {
+        "mae": 2282.99,
+        "rmse": 5537.19,
+        "r2": 0.8394
+      },
+      "baselines": {
+        "median_dummy": {
+          "mae": 6895.86,
+          "rmse": 14945.73,
+          "r2": -0.1698
+        },
+        "organic_interaction_heuristic": {
+          "mae": 2757.73,
+          "rmse": 7648.73,
+          "r2": 0.6936
+        }
+      },
+      "candidates": {
+        "Ridge": {
+          "mae": 2565.44,
+          "rmse": 9715.42,
+          "r2": 0.5057
+        },
+        "RandomForestRegressor": {
+          "mae": 2347.85,
+          "rmse": 6406.34,
+          "r2": 0.7851
+        },
+        "GradientBoostingRegressor": {
+          "mae": 2282.99,
+          "rmse": 5537.19,
+          "r2": 0.8394
+        }
+      },
+      "rmse_improvement_vs_median_baseline_pct": 62.95,
+      "uncertainty": {
+        "method": "log_space_residual_std",
+        "confidence_level": 0.9,
+        "sigma_log": 0.3403,
+        "empirical_test_coverage": 0.9062
+      },
+      "top_features": [
+        {
+          "feature": "avg_views",
+          "importance": 0.3525
+        },
+        {
+          "feature": "log_avg_views",
+          "importance": 0.1925
+        },
+        {
+          "feature": "avg_likes",
+          "importance": 0.1861
+        },
+        {
+          "feature": "log_avg_likes",
+          "importance": 0.1464
+        },
+        {
+          "feature": "avg_comments",
+          "importance": 0.0437
+        },
+        {
+          "feature": "log_avg_comments",
+          "importance": 0.0413
+        },
+        {
+          "feature": "relevance_x_engagement",
+          "importance": 0.0101
+        },
+        {
+          "feature": "comment_to_like_ratio",
+          "importance": 0.0087
+        }
+      ],
+      "rmse_improvement_vs_organic_interaction_heuristic_pct": 27.61
+    }
+  },
+  "input_features": [
+    "followers",
+    "avg_views",
+    "avg_likes",
+    "avg_comments",
+    "engagement_rate",
+    "audience_relevance",
+    "platform",
+    "category"
+  ]
+}

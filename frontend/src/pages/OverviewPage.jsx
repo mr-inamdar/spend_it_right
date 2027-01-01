@@ -493,7 +493,7 @@ export default function OverviewPage({
               {recentCampaigns.map((c) => (
                 <tr
                   key={c.id}
-                  onClick={() => navigate('/campaigns')}
+                  onClick={() => navigate(`/campaigns/${c.id}`)}
                   className="cursor-pointer transition hover:bg-lavender/5"
                 >
                   <td className="px-6 py-4">

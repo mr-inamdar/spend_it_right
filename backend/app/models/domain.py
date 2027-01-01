@@ -2,7 +2,7 @@
 
 from datetime import datetime, timezone
 
-from sqlalchemy import Boolean, Column, DateTime, Float, Integer, String, Text
+from sqlalchemy import Boolean, Column, Date, DateTime, Float, Integer, String, Text
 
 from app.database import Base
 
@@ -16,11 +16,19 @@ class Campaign(Base):
 
     id = Column(Integer, primary_key=True, index=True)
     name = Column(String(160), nullable=False, index=True)
+    brand_name = Column(String(120), nullable=False, default="")
+    product_service = Column(String(160), nullable=False, default="")
+    description = Column(Text, nullable=False, default="")
+    objective = Column(String(60), nullable=False, default="Brand Awareness", index=True)
     category = Column(String(80), nullable=False, default="Lifestyle")
     status = Column(String(40), nullable=False, default="Active", index=True)
     budget = Column(Float, nullable=False)
     spent = Column(Float, nullable=False, default=0.0)
     target_audience = Column(String(160), nullable=False)
+    target_location = Column(String(160), nullable=False, default="")
+    preferred_platform = Column(String(60), nullable=False, default="Instagram", index=True)
+    start_date = Column(Date, nullable=True)
+    end_date = Column(Date, nullable=True)
     predicted_reach = Column(Integer, nullable=False, default=0)
     predicted_views = Column(Integer, nullable=False, default=0)
     actual_views = Column(Integer, nullable=False, default=0)
@@ -29,6 +37,7 @@ class Campaign(Base):
     workspace = Column(String(80), nullable=False, default="Apex Studio · Q4")
     is_demo = Column(Boolean, nullable=False, default=True)
     created_at = Column(DateTime, default=utcnow, nullable=False)
+    updated_at = Column(DateTime, default=utcnow, onupdate=utcnow, nullable=True)
 
 
 class Influencer(Base):
@@ -42,6 +51,8 @@ class Influencer(Base):
     followers = Column(Integer, nullable=False)
     engagement_rate = Column(Float, nullable=False)
     avg_views = Column(Integer, nullable=False)
+    avg_likes = Column(Integer, nullable=True)
+    avg_comments = Column(Integer, nullable=True)
     estimated_cost = Column(Float, nullable=False)
     audience_fit_score = Column(Float, nullable=False, default=80.0)
     risk_score = Column(Float, nullable=False, default=20.0)

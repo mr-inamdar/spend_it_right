@@ -27,11 +27,62 @@ class Base(DeclarativeBase):
     """Base class for SQLAlchemy ORM models."""
 
 
+def _migrate_sqlite_campaigns() -> None:
+    """Idempotently add Phase 3 campaign management columns to existing SQLite tables."""
+    if not DATABASE_URL.startswith("sqlite"):
+        return
+
+    new_columns = {
+        "brand_name": "VARCHAR(120) NOT NULL DEFAULT ''",
+        "product_service": "VARCHAR(160) NOT NULL DEFAULT ''",
+        "description": "TEXT NOT NULL DEFAULT ''",
+        "objective": "VARCHAR(60) NOT NULL DEFAULT 'Brand Awareness'",
+        "target_location": "VARCHAR(160) NOT NULL DEFAULT ''",
+        "preferred_platform": "VARCHAR(60) NOT NULL DEFAULT 'Instagram'",
+        "start_date": "DATE",
+        "end_date": "DATE",
+        "updated_at": "DATETIME",
+    }
+
+    with engine.begin() as conn:
+        existing_cols = {
+            row[1] for row in conn.execute(text("PRAGMA table_info(campaigns)")).fetchall()
+        }
+        if not existing_cols:
+            return
+        for col_name, col_def in new_columns.items():
+            if col_name not in existing_cols:
+                conn.execute(text(f"ALTER TABLE campaigns ADD COLUMN {col_name} {col_def}"))
+
+
+def _migrate_sqlite_influencers() -> None:
+    """Idempotently add avg_likes and avg_comments columns to existing SQLite influencers table."""
+    if not DATABASE_URL.startswith("sqlite"):
+        return
+
+    new_columns = {
+        "avg_likes": "INTEGER",
+        "avg_comments": "INTEGER",
+    }
+
+    with engine.begin() as conn:
+        existing_cols = {
+            row[1] for row in conn.execute(text("PRAGMA table_info(influencers)")).fetchall()
+        }
+        if not existing_cols:
+            return
+        for col_name, col_def in new_columns.items():
+            if col_name not in existing_cols:
+                conn.execute(text(f"ALTER TABLE influencers ADD COLUMN {col_name} {col_def}"))
+
+
 def init_db() -> None:
-    """Create database tables if they do not exist."""
+    """Create database tables if they do not exist and apply safe schema migrations."""
     from app import models  # noqa: F401
 
     Base.metadata.create_all(bind=engine)
+    _migrate_sqlite_campaigns()
+    _migrate_sqlite_influencers()
 
 
 def get_db() -> Generator[Session, None, None]:

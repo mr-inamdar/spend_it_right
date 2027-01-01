@@ -5,6 +5,7 @@ import {
   FileBarChart2,
   LayoutDashboard,
   Megaphone,
+  MessageSquareText,
   Settings,
   SlidersHorizontal,
   Sparkles,
@@ -19,6 +20,7 @@ const NAV_ITEMS = [
   { to: '/influencers', label: 'Influencers', icon: Users },
   { to: '/ai-agents', label: 'AI Agents', icon: Bot },
   { to: '/budget-optimizer', label: 'Budget Optimizer', icon: SlidersHorizontal },
+  { to: '/copilot', label: 'AI Co-Pilot', icon: MessageSquareText },
   { to: '/reports', label: 'Reports', icon: FileBarChart2 },
   { to: '/settings', label: 'Settings', icon: Settings },
 ];

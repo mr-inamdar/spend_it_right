@@ -9,13 +9,15 @@ backend/venv/
 backend/*.db
 backend/*.sqlite
 backend/*.sqlite3
+# Environment secrets
+.env
+.env.local
 backend/.env
-
-# Node / Vite
-frontend/node_modules/
-frontend/dist/
 frontend/.env
 frontend/.env.local
+!.env.example
+!backend/.env.example
+!frontend/.env.example
 *.log
 
 # IDE / OS
@@ -23,3 +25,7 @@ frontend/.env.local
 .idea/
 .DS_Store
 Thumbs.db
+
+# Node / Vite
+frontend/node_modules/
+frontend/dist/

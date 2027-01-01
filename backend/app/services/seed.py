@@ -1,10 +1,74 @@
 """Idempotent demo seed data for Spend It Right SQLite database."""
 
-from datetime import datetime, timedelta, timezone
+from datetime import date, datetime, timedelta, timezone
 
 from sqlalchemy.orm import Session
 
 from app.models.domain import AIInsight, Campaign, Influencer, PerformanceTrendPoint
+
+
+_DEMO_CAMPAIGN_ENRICHMENT = {
+    "Aura Wireless Launch": {
+        "brand_name": "Aura Electronics",
+        "product_service": "Aura Pro Wireless Earbuds",
+        "description": "Creator-led product launch highlighting active noise cancellation and 36-hour battery life.",
+        "objective": "Product Launch",
+        "target_location": "Mumbai, Bengaluru, Delhi NCR",
+        "preferred_platform": "YouTube",
+        "start_date": date(2026, 12, 1),
+        "end_date": date(2027, 1, 31),
+    },
+    "Glow Ritual Holiday Drop": {
+        "brand_name": "Glow Ritual",
+        "product_service": "Vitamin C Holiday Skincare Kit",
+        "description": "Festive skincare routines and GRWM reels featuring dermatologist-approved formulations.",
+        "objective": "Engagement",
+        "target_location": "Pan-India (Tier 1 & 2)",
+        "preferred_platform": "Instagram",
+        "start_date": date(2026, 12, 5),
+        "end_date": date(2027, 1, 15),
+    },
+    "Pulse Fit New Year": {
+        "brand_name": "Pulse Fit",
+        "product_service": "Smart Fitness Tracker & App",
+        "description": "New Year transformation challenge driving app sign-ups and trial conversions.",
+        "objective": "Conversions",
+        "target_location": "Bengaluru, Pune, Hyderabad",
+        "preferred_platform": "Instagram",
+        "start_date": date(2026, 12, 20),
+        "end_date": date(2027, 2, 20),
+    },
+    "Nova Cloud Creator Series": {
+        "brand_name": "Nova Cloud",
+        "product_service": "Serverless Developer Platform",
+        "description": "Deep-dive architecture walkthroughs and tutorials driving developer docs traffic.",
+        "objective": "Website Traffic",
+        "target_location": "Bengaluru, Chennai, Hyderabad",
+        "preferred_platform": "YouTube",
+        "start_date": date(2026, 11, 25),
+        "end_date": date(2027, 1, 25),
+    },
+    "Veloce Streetwear Capsule": {
+        "brand_name": "Veloce",
+        "product_service": "Limited Edition Streetwear Drop",
+        "description": "High-impact lookbook and drop countdown focused on urban Gen Z awareness.",
+        "objective": "Brand Awareness",
+        "target_location": "Mumbai, Delhi, Kolkata",
+        "preferred_platform": "Instagram",
+        "start_date": date(2027, 1, 10),
+        "end_date": date(2027, 2, 28),
+    },
+    "Kinetix Energy Shorts": {
+        "brand_name": "Kinetix",
+        "product_service": "Zero-Sugar Gaming Energy Drink",
+        "description": "Short-form esports highlights and creator challenges for sustained engagement.",
+        "objective": "Engagement",
+        "target_location": "Pan-India",
+        "preferred_platform": "YouTube",
+        "start_date": date(2026, 11, 1),
+        "end_date": date(2026, 12, 20),
+    },
+}
 
 
 def seed_demo_data(db: Session) -> None:
@@ -28,6 +92,8 @@ def seed_demo_data(db: Session) -> None:
                 workspace="Apex Studio · Q4",
                 is_demo=True,
                 created_at=now - timedelta(days=18),
+                updated_at=now - timedelta(days=18),
+                **_DEMO_CAMPAIGN_ENRICHMENT["Aura Wireless Launch"],
             ),
             Campaign(
                 name="Glow Ritual Holiday Drop",
@@ -44,6 +110,8 @@ def seed_demo_data(db: Session) -> None:
                 workspace="Apex Studio · Q4",
                 is_demo=True,
                 created_at=now - timedelta(days=14),
+                updated_at=now - timedelta(days=14),
+                **_DEMO_CAMPAIGN_ENRICHMENT["Glow Ritual Holiday Drop"],
             ),
             Campaign(
                 name="Pulse Fit New Year",
@@ -60,6 +128,8 @@ def seed_demo_data(db: Session) -> None:
                 workspace="Apex Studio · Q4",
                 is_demo=True,
                 created_at=now - timedelta(days=10),
+                updated_at=now - timedelta(days=10),
+                **_DEMO_CAMPAIGN_ENRICHMENT["Pulse Fit New Year"],
             ),
             Campaign(
                 name="Nova Cloud Creator Series",
@@ -76,6 +146,8 @@ def seed_demo_data(db: Session) -> None:
                 workspace="Apex Studio · Q4",
                 is_demo=True,
                 created_at=now - timedelta(days=7),
+                updated_at=now - timedelta(days=7),
+                **_DEMO_CAMPAIGN_ENRICHMENT["Nova Cloud Creator Series"],
             ),
             Campaign(
                 name="Veloce Streetwear Capsule",
@@ -92,6 +164,8 @@ def seed_demo_data(db: Session) -> None:
                 workspace="Apex Studio · Q4",
                 is_demo=True,
                 created_at=now - timedelta(days=3),
+                updated_at=now - timedelta(days=3),
+                **_DEMO_CAMPAIGN_ENRICHMENT["Veloce Streetwear Capsule"],
             ),
             Campaign(
                 name="Kinetix Energy Shorts",
@@ -108,9 +182,21 @@ def seed_demo_data(db: Session) -> None:
                 workspace="Apex Studio · Q4",
                 is_demo=True,
                 created_at=now - timedelta(days=25),
+                updated_at=now - timedelta(days=25),
+                **_DEMO_CAMPAIGN_ENRICHMENT["Kinetix Energy Shorts"],
             ),
         ]
         db.add_all(campaigns)
+    else:
+        # Idempotently backfill new Phase 3 columns on existing demo rows only (never user rows)
+        demo_campaigns = db.query(Campaign).filter(Campaign.is_demo.is_(True)).all()
+        for camp in demo_campaigns:
+            meta = _DEMO_CAMPAIGN_ENRICHMENT.get(camp.name)
+            if meta and not camp.brand_name:
+                for key, val in meta.items():
+                    setattr(camp, key, val)
+                if camp.updated_at is None:
+                    camp.updated_at = camp.created_at
 
     if db.query(Influencer).count() == 0:
         influencers = [
@@ -244,6 +330,15 @@ def seed_demo_data(db: Session) -> None:
             ),
         ]
         db.add_all(influencers)
+        db.flush()
+
+    # Idempotently populate demo avg_likes / avg_comments on demo influencer rows only
+    demo_influencers = db.query(Influencer).filter(Influencer.is_demo.is_(True)).all()
+    for inf in demo_influencers:
+        if inf.avg_likes is None or inf.avg_comments is None:
+            total_interactions = max(60, int(round(inf.avg_views * (inf.engagement_rate / 100.0))))
+            inf.avg_likes = int(round(total_interactions * 0.94))
+            inf.avg_comments = max(5, total_interactions - inf.avg_likes)
 
     if db.query(PerformanceTrendPoint).count() == 0:
         trends = [

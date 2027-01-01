@@ -121,7 +121,7 @@ export default function Topbar({
                             onClick={() => {
                               setSearchOpen(false);
                               setQuery('');
-                              navigate('/campaigns');
+                              navigate(`/campaigns/${c.id}`);
                             }}
                             className="flex w-full items-center justify-between rounded-lg px-3 py-2 text-left text-xs text-white transition hover:bg-lavender/10"
                           >

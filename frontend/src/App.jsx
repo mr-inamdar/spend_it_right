@@ -1,11 +1,14 @@
 import { useCallback, useEffect, useState } from 'react';
-import { Navigate, Route, Routes } from 'react-router-dom';
+import { Navigate, Route, Routes, useNavigate } from 'react-router-dom';
 import CreateCampaignModal from './components/CreateCampaignModal';
 import { useHealthStatus } from './hooks/useHealthStatus';
 import AppShell from './layouts/AppShell';
 import AIAgentsPage from './pages/AIAgentsPage';
 import BudgetOptimizerPage from './pages/BudgetOptimizerPage';
+import CampaignDetailPage from './pages/CampaignDetailPage';
+import CampaignFormPage from './pages/CampaignFormPage';
 import CampaignsPage from './pages/CampaignsPage';
+import CopilotPage from './pages/CopilotPage';
 import InfluencersPage from './pages/InfluencersPage';
 import OverviewPage from './pages/OverviewPage';
 import ReportsPage from './pages/ReportsPage';
@@ -13,6 +16,7 @@ import SettingsPage from './pages/SettingsPage';
 import { getDashboardOverview } from './services/dashboardService';
 
 export default function App() {
+  const navigate = useNavigate();
   const healthState = useHealthStatus({ pollIntervalMs: 15000 });
   const [workspace, setWorkspace] = useState('Apex Studio · Q4');
   const [overview, setOverview] = useState(null);
@@ -44,6 +48,18 @@ export default function App() {
   const handleDataChanged = useCallback(() => {
     setRefreshKey((k) => k + 1);
   }, []);
+
+  const handleCampaignCreated = useCallback(
+    (created) => {
+      setRefreshKey((k) => k + 1);
+      if (created?.id) {
+        navigate(`/campaigns/${created.id}`, {
+          state: { feedback: `Created campaign "${created.name}".` },
+        });
+      }
+    },
+    [navigate]
+  );
 
   return (
     <>
@@ -77,6 +93,30 @@ export default function App() {
             }
           />
           <Route
+            path="/campaigns/new"
+            element={
+              <CampaignFormPage
+                mode="create"
+                workspace={workspace}
+                onChanged={handleDataChanged}
+              />
+            }
+          />
+          <Route
+            path="/campaigns/:id"
+            element={<CampaignDetailPage onChanged={handleDataChanged} />}
+          />
+          <Route
+            path="/campaigns/:id/edit"
+            element={
+              <CampaignFormPage
+                mode="edit"
+                workspace={workspace}
+                onChanged={handleDataChanged}
+              />
+            }
+          />
+          <Route
             path="/influencers"
             element={<InfluencersPage onChanged={handleDataChanged} />}
           />
@@ -85,6 +125,10 @@ export default function App() {
             element={<AIAgentsPage insights={overview?.insights || []} />}
           />
           <Route path="/budget-optimizer" element={<BudgetOptimizerPage />} />
+          <Route
+            path="/copilot"
+            element={<CopilotPage onChanged={handleDataChanged} />}
+          />
           <Route path="/reports" element={<ReportsPage overview={overview} />} />
           <Route
             path="/settings"
@@ -100,7 +144,7 @@ export default function App() {
         open={createOpen}
         workspace={workspace}
         onClose={() => setCreateOpen(false)}
-        onCreated={handleDataChanged}
+        onCreated={handleCampaignCreated}
       />
     </>
   );
