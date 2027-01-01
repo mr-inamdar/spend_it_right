@@ -1,7 +1,8 @@
-"""Database configuration and SQLite session management."""
+"""Database configuration and SQLAlchemy session management (SQLite & PostgreSQL ready)."""
 
 import os
 import time
+from pathlib import Path
 from typing import Generator
 
 from dotenv import load_dotenv
@@ -10,7 +11,17 @@ from sqlalchemy.orm import DeclarativeBase, Session, sessionmaker
 
 load_dotenv()
 
-DATABASE_URL = os.getenv("DATABASE_URL", "sqlite:///./spend_it_right.db")
+_raw_db_url = os.getenv("DATABASE_URL", "sqlite:///./spend_it_right.db").strip()
+# Render PostgreSQL URLs sometimes use the legacy postgres:// scheme unsupported by SQLAlchemy 2.x
+if _raw_db_url.startswith("postgres://"):
+    DATABASE_URL = _raw_db_url.replace("postgres://", "postgresql://", 1)
+else:
+    DATABASE_URL = _raw_db_url
+
+if DATABASE_URL.startswith("sqlite:///"):
+    _sqlite_path = DATABASE_URL.removeprefix("sqlite:///")
+    if _sqlite_path and _sqlite_path != ":memory:":
+        Path(_sqlite_path).parent.mkdir(parents=True, exist_ok=True)
 
 connect_args = {"check_same_thread": False} if DATABASE_URL.startswith("sqlite") else {}
 

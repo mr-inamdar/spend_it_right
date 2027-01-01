@@ -17,18 +17,20 @@ load_dotenv()
 APP_NAME = os.getenv("APP_NAME", "Spend It Right API")
 APP_VERSION = os.getenv("APP_VERSION", "0.2.0")
 ALLOWED_ORIGINS = [
-    origin.strip()
+    origin.strip().rstrip("/")
     for origin in os.getenv(
         "ALLOWED_ORIGINS",
         "http://localhost:5173,http://127.0.0.1:5173",
     ).split(",")
     if origin.strip()
 ]
+# Optional regex for preview deployments (e.g. ^https://.*\.vercel\.app$)
+ALLOWED_ORIGIN_REGEX = os.getenv("ALLOWED_ORIGIN_REGEX", "").strip() or None
 
 
 @asynccontextmanager
 async def lifespan(_app: FastAPI) -> AsyncGenerator[None, None]:
-    """Initialize SQLite schema and seed demo data on startup."""
+    """Initialize database schema and seed demo data on startup."""
     init_db()
     with SessionLocal() as db:
         seed_demo_data(db)
@@ -45,13 +47,16 @@ app = FastAPI(
     lifespan=lifespan,
 )
 
-app.add_middleware(
-    CORSMiddleware,
-    allow_origins=ALLOWED_ORIGINS,
-    allow_credentials=True,
-    allow_methods=["*"],
-    allow_headers=["*"],
-)
+cors_kwargs: dict = {
+    "allow_origins": ALLOWED_ORIGINS,
+    "allow_credentials": True,
+    "allow_methods": ["*"],
+    "allow_headers": ["*"],
+}
+if ALLOWED_ORIGIN_REGEX:
+    cors_kwargs["allow_origin_regex"] = ALLOWED_ORIGIN_REGEX
+
+app.add_middleware(CORSMiddleware, **cors_kwargs)
 
 app.include_router(health_router, prefix="/api")
 app.include_router(dashboard_router, prefix="/api")

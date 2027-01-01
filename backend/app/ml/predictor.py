@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import logging
 import threading
 from typing import Any
 
@@ -25,6 +26,7 @@ from app.ml.train import (
     train_and_save,
 )
 
+logger = logging.getLogger(__name__)
 _LOCK = threading.Lock()
 _BUNDLE_CACHE: dict[str, Any] | None = None
 
@@ -36,7 +38,15 @@ def _load_bundle() -> dict[str, Any]:
             return _BUNDLE_CACHE
         if not MODEL_ARTIFACT_PATH.exists() or not METRICS_ARTIFACT_PATH.exists():
             train_and_save(regenerate_data=False)
-        _BUNDLE_CACHE = joblib.load(MODEL_ARTIFACT_PATH)
+        try:
+            _BUNDLE_CACHE = joblib.load(MODEL_ARTIFACT_PATH)
+        except Exception as exc:
+            logger.warning(
+                "Failed to load saved ML artifact (%s); retraining for current runtime.",
+                exc,
+            )
+            train_and_save(regenerate_data=False)
+            _BUNDLE_CACHE = joblib.load(MODEL_ARTIFACT_PATH)
         return _BUNDLE_CACHE
 
 
